@@ -304,6 +304,15 @@ button.wa{border:0;cursor:pointer;padding:0}
 .files li .grow small{display:block;font-weight:400}
 .sw.set{display:flex;gap:10px;font-weight:700}
 .apptitle{display:none}
+.badge.wait{background:#f6ecd2;color:#7a5a14}
+.icon{position:relative}
+.icon b{position:absolute;top:-6px;inset-inline-start:-6px;background:var(--red);color:#fff;border-radius:999px;font-size:11.5px;line-height:18px;min-width:18px;padding:0 4px;text-align:center}
+.notes{padding:4px 18px 10px;margin:0}
+.chead+.notice,.notice+.notice{margin-bottom:10px!important}
+.notes li.due{background:#fbeeea;border-radius:10px;padding-inline:8px}
+.notes .lnote{color:var(--ink,#2c2a24)}
+.sync{max-height:210px;overflow:auto}
+.sync .chk{font-weight:400;flex-wrap:wrap}
 .ponly{display:none}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){
@@ -315,7 +324,7 @@ button.wa{border:0;cursor:pointer;padding:0}
   .mid h1{font-size:22px;line-height:1.5;margin:0}
   .bar{margin-top:10px}
   .nav{position:fixed;bottom:0;inset-inline:0;z-index:70;background:var(--green);border-top:3px solid var(--gold);justify-content:space-around;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
-  .nav a{flex:1 1 0;min-width:0;flex-direction:column;gap:0;font-size:12.5px;padding:2px;line-height:1.6;position:relative}
+  .nav a{flex:1 1 0;min-width:0;flex-direction:column;gap:0;font-size:11.5px;padding:2px 0;line-height:1.6;position:relative}
   .nav .dot{position:absolute;top:0;inset-inline-start:22%}
   .bar{z-index:65}
   .tools{flex:1;justify-content:space-between}
@@ -343,6 +352,7 @@ button.wa{border:0;cursor:pointer;padding:0}
   .wam svg{width:21px;height:21px}
   .fam{gap:8px 14px}
   .acts .icon{width:42px;height:42px}
+  .notes li .grow{flex:1 1 100%}
 }
 @media print{
   @page{size:A4 landscape;margin:10mm}
@@ -378,6 +388,7 @@ button.wa{border:0;cursor:pointer;padding:0}
     <nav class="nav" id="nav" aria-label="أقسام اللوحة">
       <a href="#home" data-t="home"><i aria-hidden="true">🏠</i>الرئيسية</a>
       <a href="#students" data-t="students"><i aria-hidden="true">👥</i>الطلاب</a>
+      <a href="#exams" data-t="exams"><i aria-hidden="true">✍️</i>الاختبارات</a>
       <a href="#files" data-t="files"><i aria-hidden="true">📎</i>الملفات</a>
       <a href="#surveys" data-t="surveys"><i aria-hidden="true">📋</i>الاستبيانات</a>
       <a href="#send" data-t="send"><i aria-hidden="true">💬</i>المراسلة</a>
@@ -403,7 +414,7 @@ button.wa{border:0;cursor:pointer;padding:0}
       <input class="in-txt" id="lgPass" name="password" type="password" autocomplete="current-password" required dir="ltr">
       <label class="chk" id="lgKeepW" style="margin-top:10px" hidden><input type="checkbox" id="lgKeep" checked> افتح ببصمة الهاتف في المرات القادمة</label>
       <div id="lgErr" class="notice err" hidden></div>
-      <div class="row" style="margin-top:10px"><button class="btn gold" id="lgBtn" type="submit">دخول</button><button class="btn green" id="lgBio" type="button" hidden>🔓 فتح بالبصمة</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="lgBtn" type="submit">دخول</button><button class="btn green" id="lgBio" type="button" hidden>🔓 فتح بالبصمة</button><button class="btn ghost" id="lgNet" type="button" hidden>فحص الاتصال</button></div>
     </form>
   </section>
 
@@ -444,6 +455,7 @@ button.wa{border:0;cursor:pointer;padding:0}
             <option value="unsent">لم يُراسَلوا</option>
             <option value="files">لهم ملفات لم تُرسل</option>
             <option value="custom">لهم رسالة خاصة</option>
+            <option value="notes">لهم ملاحظات لم تُعالج</option>
           </select>
         </div>
         <div class="toolbar2">
@@ -454,6 +466,8 @@ button.wa{border:0;cursor:pointer;padding:0}
         <ul class="list" id="list"></ul>
       </section>
     </div>
+
+    <div class="view" id="v-exams" hidden></div>
 
     <div class="view" id="v-files" hidden></div>
 
@@ -472,6 +486,7 @@ button.wa{border:0;cursor:pointer;padding:0}
             <option value="all">الجميع</option>
             <option value="second">الرقم الثاني للأهل</option>
           </select></div>
+          <div id="sendExW" hidden><label class="f" for="sendEx">مرتبط باختبار</label><select class="in-txt" id="sendEx"></select></div>
           <div><label class="f" for="sendSv">أرفق رابط استبيان</label><select class="in-txt" id="sendSv"></select></div>
         </div></div>
       </section>
@@ -483,7 +498,7 @@ button.wa{border:0;cursor:pointer;padding:0}
             <button class="btn ghost sm" id="tplNew">＋ نص جديد</button>
           </div>
           <label class="f" for="tplBody">الرسالة (اضغط كلمة لإضافتها، فتُستبدل ببيانات كل طالب)</label>
-          <div class="chips" id="chips"></div>
+          <div class="chips" id="chips"></div><div class="chips" id="chipsEx" hidden></div>
           <textarea class="in-txt" id="tplBody"></textarea>
           <div class="preview" id="preview"></div>
           <div class="row" style="margin-top:10px">
@@ -565,7 +580,7 @@ const phoneOf = (s, r) => r === 'parent' ? exOf(s.id).parent_phone || '' : r ===
 const surveyUrl = (id, s) => new URL('survey.html', location.href.split('#')[0]).href + '#/s/' + id + (s ? '/' + s.token : '');
 // يملأ النص ببيانات الطالب. رابط الاستبيان والملفات تُضاف في آخر الرسالة إن لم يوضع مكانها في النص
 function fill(tpl, s, r = 'student', { own = [], all = true, sv = S.svId } = {}) {
-  let t = PLACE.reduce((t, [k, f]) => t.split(k).join(f(s, r)), String(tpl || ''));
+  let t = [...PLACE, ...EXPLACE].reduce((t, [k, f]) => t.split(k).join(f(s, r)), String(tpl || ''));
   if (!t.trim()) return '';
   const put = (tag, v) => { t = t.includes(tag) ? t.split(tag).join(v) : v ? t.trimEnd() + '\n\n' + v : t; };
   put(SV_TAG, sv ? surveyUrl(sv, s) : '');
@@ -591,7 +606,7 @@ function toast(msg, err = false) {
 }
 function errText(e) {
   const m = (e && (e.message || e.error_description)) || String(e);
-  if (/app_admin/i.test(m)) return 'شغّل ملف 4_app.sql في Supabase (SQL Editor) ثم اضغط «تحديث»، فيعمل سجل المكالمات والمتابعات والرسائل الخاصة.';
+  if (/app_admin/i.test(m)) return 'شغّل ملف 5_notes.sql في Supabase (SQL Editor) ثم اضغط «تحديث»، فتعمل الملاحظات وسجل المكالمات والرسائل الخاصة.';
   if (/panel_admin/i.test(m)) return 'شغّل ملف 3_update.sql في Supabase (SQL Editor) ثم اضغط «تحديث»، فتُفعَّل الملفات والحفظ التلقائي للأرقام.';
   if (/sv_admin/i.test(m)) return 'قسم الاستبيانات غير مفعّل بعد: شغّل ملف 2_surveys.sql في Supabase (SQL Editor) ثم اضغط «تحديث».';
   if (/contact_ext/i.test(m)) return 'ميزات أرقام الأهل والملفات غير مفعّلة بعد: شغّل ملف 1_database.sql في Supabase (SQL Editor) ثم حدّث الصفحة. بقية الصفحة تعمل كالمعتاد.';
@@ -608,7 +623,7 @@ let sb = null;
 const PW_KEY = 'contacts.pw';
 let PW = sessionStorage.getItem(PW_KEY) || '';
 const S = { students: [], templates: [], tplId: localStorage.getItem('contacts.tpl') || '', dirty: false, extra: {}, files: [], ext: false, sel: new Set() };
-Object.assign(S, { log: [], surveys: [], responses: [], sv: false, svId: '', aud: 'all', loaded: false });
+Object.assign(S, { ex: null, exId: '', log: [], surveys: [], responses: [], sv: false, svId: '', aud: 'all', loaded: false });
 const F = { q: '', gov: '', grade: '', spec: '', st: 'all' };
 const ROUND_KEY = 'contacts.round';
 let roundStart = localStorage.getItem(ROUND_KEY) || new Date().toISOString();
@@ -621,6 +636,7 @@ const ERRS = {
   locked: 'محاولات خاطئة كثيرة. انتظر ربع ساعة ثم حاول من جديد.',
   short_password: 'كلمة السر الجديدة قصيرة جداً (4 خانات على الأقل).',
   name_required: 'اكتب اسم الطالب.',
+  unknown_action: 'هذه الميزة تحتاج تحديث القاعدة: شغّل ملف 5_notes.sql في Supabase (SQL Editor) ثم اضغط «تحديث».',
   not_found: 'لم أجد هذا السجل، ربما حُذف. حدّث الصفحة.',
 };
 async function api(action, args = {}) {
@@ -635,16 +651,18 @@ async function api(action, args = {}) {
 }
 function lock(msg) {
   if (APP) APP.relock();
-  PW = ''; sessionStorage.removeItem(PW_KEY); S.students = []; S.templates = []; S.extra = {}; S.files = []; S.sel.clear(); S.dirty = false; S.surveys = []; S.responses = []; S.loaded = false; S.log = []; E = null;
-  ['list', 'qList', 'preview', 'v-home', 'v-files', 'v-surveys'].forEach(i => $(i).innerHTML = ''); closeModal(); showLogin(msg);
+  PW = ''; sessionStorage.removeItem(PW_KEY); S.students = []; S.templates = []; S.extra = {}; S.files = []; S.sel.clear(); S.dirty = false; S.surveys = []; S.responses = []; S.loaded = false; S.log = []; S.ex = null; S.exId = ''; exAt = 0; E = null;
+  ['list', 'qList', 'preview', 'v-home', 'v-exams', 'v-files', 'v-surveys'].forEach(i => $(i).innerHTML = ''); closeModal(); showLogin(msg);
 }
 // خطأ عام: إن كان سببه كلمة السر نعود إلى شاشة الدخول
 function fail(e) { if (e instanceof AuthError) lock(e.message); else toast(errText(e), true); }
 
 // ---------- الدخول ----------
+let mkClient = null;
 async function boot() {
   try {
     const { createClient } = await import(SUPABASE_JS);
+    mkClient = createClient;
     sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     $('boot').hidden = true;
     if (PW) return enterApp();
@@ -656,7 +674,7 @@ async function boot() {
 
 function showLogin(msg) {
   $('appView').hidden = true; $('bar').hidden = true; $('loginView').hidden = false;
-  $('lgErr').hidden = !msg; $('lgErr').textContent = msg || '';
+  $('lgErr').hidden = !msg; $('lgErr').textContent = msg || ''; $('lgNet').hidden = true;
   const bio = APP && APP.hasPass();
   $('lgBio').hidden = !bio; $('lgKeepW').hidden = !APP || bio || !APP.canLock();
   if (bio && !msg) APP.unlock(); else if (!bio) setTimeout(() => $('lgPass').focus(), 50);
@@ -675,12 +693,14 @@ $('loginForm').addEventListener('submit', async ev => {
     await enterApp();
   } catch (e) {
     if (APP && APP.hasPass()) { if (e instanceof AuthError && e.message === ERRS.bad_password) { APP.clearPass(); showLogin(); } else if (isNet(e) && useCache()) { $('lgPass').value = ''; sessionStorage.setItem(PW_KEY, PW); await enterApp(); return; } }
+    $('lgNet').hidden = !isNet(e);
     PW = ''; $('lgErr').hidden = false; $('lgErr').textContent = e instanceof AuthError ? e.message : errText(e); }
   finally { $('lgBtn').disabled = false; $('lgBtn').textContent = 'دخول'; }
 });
 
 $('btnLogout').onclick = () => lock(APP ? 'أُقفل التطبيق.' : '');
 $('lgBio').onclick = () => APP.unlock();
+$('lgNet').onclick = netCheck;
 $('btnReload').onclick = () => load(true);
 $('btnPw').onclick = () => {
   modal('تغيير كلمة سر الصفحة', `
@@ -702,6 +722,210 @@ async function enterApp() {
   await load();
 }
 
+// =====================================================================
+//  منصة الاختبارات: قاعدتها وحساباتها كما هي، وهنا تُقرأ وتُربط بالطلاب
+//  الأدوات الكاملة (إنشاء اختبار، تصحيح، صور الحلول) في exams.html
+// =====================================================================
+const EX_URL = 'https://ynjdyrsakyccimfhiowr.supabase.co', EX_KEY = 'sb_publishable_fOKVsZBIFcg4O1YEe7UPVg_bOjcLc3k';
+let exsb = null, exAt = 0, exBusy = null, exErr = '';
+const exc = () => exsb ||= mkClient(EX_URL, EX_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'exams-admin-auth', detectSessionInUrl: false } });
+const exq = async p => { const { data, error } = await p; if (error) throw error; return data; };
+const num2 = n => String(Math.round(+n * 100) / 100);
+function loadEx(force) {
+  if (!force && Date.now() - exAt < 24e4) return exBusy;
+  exAt = Date.now();
+  return exBusy = (async () => {
+    try {
+      const { data } = await exc().auth.getSession(); if (!data || !data.session) { S.ex = null; return; }
+      const me = await exq(exc().rpc('ex_admin_me')); if (!me || !me.admin) { S.ex = null; exErr = 'هذا حساب مدرب. الربط بالطلاب يحتاج حساب المشرف.'; return; }
+      const [exams, students, st] = await Promise.all([exq(exc().rpc('ex_admin_exams')), exq(exc().from('ex_students').select('*').order('full_name')), exq(exc().from('ex_settings').select('data').eq('id', 1).single()).catch(() => null)]);
+      const att = new Map(), put = (e, s, a) => { if (!att.has(e)) att.set(e, new Map()); att.get(e).set(s, a); };
+      try {
+        for (let f = 0; ; f += 1000) { const r = await exq(exc().from('ex_attempts').select('id,exam_id,student_id,status,score,max_score,auto_score,auto_max,graded_at,submitted_at').range(f, f + 999)); r.forEach(a => put(a.exam_id, a.student_id, a)); if (r.length < 1000) break; }
+      } catch (e) {                                              // أسماء أعمدة مختلفة: نقرأ نتائج كل اختبار بدالته
+        if (isNet(e)) throw e; att.clear();
+        for (const x of exams.filter(x => x.started)) (await exq(exc().rpc('ex_admin_results', { p_exam: x.id }))).rows.forEach(r => r.attempt && put(x.id, r.student.id, r.attempt));
+      }
+      S.ex = { exams: exams || [], students: students || [], att, set: (st && st.data) || {} }; exErr = ''; exLinks();
+    } catch (e) { exErr = errText(e); if (!S.ex) exAt = 0; }
+    finally { if (S.loaded && $('modal').hidden && !E && !document.activeElement?.matches('input,textarea,select')) render(); }
+  })();
+}
+// ربط الطالب بحسابه: برقمه إن حددته أنت، ثم بالاسم الكامل، ثم باسم قريب وحيد
+function exLinks() {
+  const by = new Map(); S.ex.students.forEach(x => { const k = flat(x.full_name); by.set(k, [...(by.get(k) || []), x]); }); S.ex.link = new Map();
+  const cnt = x => [...S.ex.att.values()].filter(m => m.has(x.id)).length;
+  S.students.forEach(s => {
+    if (s.ex_number) { const x = S.ex.students.find(x => String(x.number) === s.ex_number); if (x) return S.ex.link.set(s.id, { x, sure: true }); }
+    let l = by.get(flat(s.full_name)) || [];
+    if (l.length) { l = [...l].sort((a, b) => (b.specialty === s.specialty) - (a.specialty === s.specialty) || cnt(b) - cnt(a)); return S.ex.link.set(s.id, { x: l[0], sure: true }); }
+    const w = words(s.full_name);
+    l = S.ex.students.filter(x => { const v = words(x.full_name); if (v[0] !== w[0]) return false; const [a, b] = v.length <= w.length ? [v, w] : [w, v]; return a.length >= 2 && a.every(t => b.includes(t)); });
+    if (l.length === 1) S.ex.link.set(s.id, { x: l[0], sure: false });
+  });
+}
+const exAcc = s => S.ex && S.ex.link.get(s.id)?.x || null;
+// الحساب المؤكد فقط: لا تُرسل علامة أو رمز سري بناءً على اسم متقارب
+const exSure = s => S.ex && S.ex.link.get(s.id)?.sure ? S.ex.link.get(s.id).x : null;
+const exById = id => S.ex && S.ex.exams.find(e => e.id === id);
+const exAtt = (e, s) => { const x = exAcc(s); return x && S.ex.att.get(e.id)?.get(x.id) || null; };
+const exFor = (e, s) => { const x = exAcc(s); return !!x && x.active !== false && (!e.specialty || e.specialty === x.specialty); };
+const exMark = a => !a || a.status === 'started' ? null : a.graded_at && a.score != null ? { s: a.score, m: a.max_score, fin: true } : a.auto_score != null ? { s: a.auto_score, m: a.auto_max, fin: false } : null;
+const markTxt = a => { const m = exMark(a); return m && m.fin ? `${num2(m.s)} من ${num2(m.m)}` : ''; };
+const exState = e => { const n = Date.now(); return e.status === 'draft' ? ['مسودة', 'off'] : e.status === 'closed' ? ['مغلق', 'off'] : e.open_from && Date.parse(e.open_from) > n ? ['لم يبدأ بعد', 'wait'] : e.open_to && Date.parse(e.open_to) < n ? ['انتهى', 'off'] : ['مفتوح', '']; };
+const exUrl = () => { const u = String(S.ex?.set.card_url || '').trim(); return /^https?:\/\/\S+$/i.test(u) ? u : new URL('exams.html', location.href.split('#')[0]).href; };
+const EXPLACE = [['{اسم_الاختبار}', () => exById(S.exId)?.title || ''], ['{العلامة}', s => { const e = exById(S.exId); return e && exSure(s) ? markTxt(exAtt(e, s)) : ''; }], ['{رقم_الدخول}', s => exSure(s)?.number || ''], ['{الرمز_السري}', s => exSure(s)?.pin || ''], ['{رابط_المنصة}', () => S.ex ? exUrl() : '']];
+// لا تُرسل رسالة ينقصها شيء (طالب بلا حساب أو بلا علامة)
+const exReady = (t, s) => EXPLACE.every(([k, f]) => !t.includes(k) || f(s));
+const openEx = h => { location.href = 'exams.html#/admin' + (h || ''); };
+
+// ---------- قسم الاختبارات ----------
+function renderExams() {
+  const box = $('v-exams');
+  if (!S.ex) {
+    if (box.querySelector('#exF')) return;                      // لا نمحو ما يكتبه المستخدم
+    box.innerHTML = `<section class="card login" style="margin-top:0"><div class="chead"><h2 class="ruqaa">الربط بمنصة الاختبارات</h2></div><form class="cbody" id="exF">
+      <p class="muted" style="margin:0 0 6px;font-size:14.5px">ادخل بحساب المشرف الذي تستعمله في منصة الاختبارات. يكفي مرة واحدة على هذا الجهاز.</p>
+      <label class="f" for="exE">البريد الإلكتروني</label><input class="in-txt" id="exE" type="text" dir="ltr" autocomplete="username" autocapitalize="none" required>
+      <label class="f" for="exP">كلمة السر</label><input class="in-txt" id="exP" type="password" dir="ltr" autocomplete="current-password" required>
+      <div id="exErr" class="notice err"${exErr ? '' : ' hidden'}>${esc(exErr)}</div><div class="row" style="margin-top:10px"><button class="btn gold" id="exGo">ربط</button><button type="button" class="btn ghost" id="exOpen">فتح المنصة دون ربط</button></div></form></section>`;
+    $('exOpen').onclick = () => openEx();
+    $('exF').onsubmit = async ev => {
+      ev.preventDefault(); const b = $('exGo'), l = $('exE').value.trim(); b.disabled = true; $('exErr').hidden = true;
+      try {
+        const { error } = await exc().auth.signInWithPassword({ email: l.includes('@') ? l : l.toLowerCase() + '@exams.local', password: $('exP').value }); if (error) throw error;
+        exErr = ''; await loadEx(true); if (!S.ex) throw new Error(exErr || 'تعذّر الربط'); box.innerHTML = ''; render(); toast('رُبطت منصة الاختبارات ✔');
+      } catch (e) { b.disabled = false; $('exErr').hidden = false; $('exErr').textContent = /invalid login/i.test(e.message) ? 'البريد أو كلمة السر غير صحيحة.' : errText(e); }
+    };
+    return;
+  }
+  const X = S.ex, N = S.students.length, linked = S.students.filter(exAcc).length, maybe = S.students.filter(s => exAcc(s) && !exSure(s));
+  box.innerHTML = `<section class="card"><div class="chead"><h2 class="ruqaa">الاختبارات</h2><span class="sp"></span><button class="btn gold sm" data-x="new">＋ اختبار جديد</button>
+      <details class="menu"><summary class="btn green sm">أدوات ▾</summary><div><button data-x="all">فتح منصة الاختبارات كاملة</button><button data-x="cards">🪪 أرسل بطاقات الدخول</button><button data-x="sync">⇄ مزامنة الطلاب بين المنصتين</button><button data-x="out">إلغاء الربط على هذا الجهاز</button></div></details></div>
+    ${maybe.length ? `<div class="notice row" style="margin:10px 18px 0"><span class="grow">${maybe.length} أسماؤهم متقاربة بين المنصتين. أكّدها قبل إرسال علاماتهم.</span><button class="btn gold sm" data-x="maybe">راجعها</button></div>` : ''}
+    ${linked < N ? `<div class="notice row" style="margin:10px 18px 0"><span class="grow">${N - linked} من طلابك لا حساب لهم في منصة الاختبارات، أو يختلف اسمهم فيها.</span><button class="btn gold sm" data-x="sync">مزامنة</button></div>` : ''}
+    ${X.exams.map(e => { const st = exState(e), mine = S.students.filter(s => exSure(s) && exFor(e, s)), sub = mine.filter(s => exAtt(e, s)?.status === 'submitted'), no = mine.length - sub.length, gr = sub.filter(s => markTxt(exAtt(e, s))), wait = (e.submitted || 0) - (e.graded || 0);
+      return `<div class="svc" data-e="${esc(e.id)}"><div class="row"><h3 class="grow">${esc(e.title || 'بلا عنوان')}</h3><span class="badge ${st[1]}">${st[0]}</span></div>
+        <div class="muted" style="margin:2px 0 8px;font-size:14.5px">${esc(e.specialty || 'كل الاختصاصات')} · سلّم ${e.submitted || 0} من ${e.eligible || 0}${wait > 0 ? ` · <b class="warn">${wait} بانتظار التصحيح</b>` : ''}</div>
+        <div class="row"><button class="btn ${wait > 0 ? 'gold' : 'green'} sm" data-x="res">${wait > 0 ? '✍ صحّح' : 'النتائج'}</button>
+        ${st[1] === '' && no ? `<button class="btn gold sm" data-x="rem">💬 ذكّر من لم يقدّم (${no})</button>` : ''}${gr.length ? `<button class="btn ghost sm" data-x="marks">💬 أرسل العلامات (${gr.length})</button>` : ''}<button class="btn ghost sm" data-x="edit">✎ تعديل</button></div></div>`; }).join('') || '<div class="empty">لا توجد اختبارات بعد.</div>'}</section>`;
+}
+$('v-exams').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-x]'); if (!b) return; const a = b.dataset.x, id = b.closest('[data-e]')?.dataset.e;
+  if (a === 'new') openEx('/new'); else if (a === 'all') openEx(); else if (a === 'res') openEx('/results/' + id); else if (a === 'edit') openEx('/edit/' + id);
+  else if (a === 'rem') exMsg(id, 'exno', 'تذكير باختبار', 'السلام عليكم {المخاطب}،\n\nنذكّركم بأن الطالب {الاسم} لم يقدّم بعد اختبار «{اسم_الاختبار}».\n\nرابط المنصة: {رابط_المنصة}\nرقم الطالب: {رقم_الدخول}\n\nمكتب الأولمبياد العلمي السوري بدرعا');
+  else if (a === 'marks') exMsg(id, 'exgr', 'علامة اختبار', 'السلام عليكم {المخاطب}،\n\nعلامة الطالب {الاسم} في اختبار «{اسم_الاختبار}»: {العلامة}.\n\n{رسالة_خاصة}\n\nمكتب الأولمبياد العلمي السوري بدرعا');
+  else if (a === 'cards') exMsg('', 'exacc', 'بطاقة دخول', 'السلام عليكم {المخاطب}،\n\nبطاقة دخول الطالب {الاسم} إلى منصة الاختبارات:\nرقم الطالب: {رقم_الدخول}\nالرمز السري: {الرمز_السري}\nالرابط: {رابط_المنصة}\n\nلا تشاركوا الرمز مع أحد.\nمكتب الأولمبياد العلمي السوري بدرعا');
+  else if (a === 'sync') syncModal();
+  else if (a === 'maybe') maybeModal();
+  else if (a === 'out') { if (!confirm('إلغاء الربط على هذا الجهاز؟ لا يُحذف شيء من منصة الاختبارات.')) return; await exc().auth.signOut({ scope: 'local' }); S.ex = null; S.exId = ''; exErr = ''; render(); }
+});
+function exMsg(id, aud, title, body) { if (!dirtyOk()) return; const t = S.templates.find(x => x.title === title); if (t) { S.tplId = t.id; loadTpl(); } else draftTpl(title, body); S.exId = id; S.svId = ''; S.aud = aud; newRound(); go('send'); }
+
+// بطاقة الطالب: حسابه وعلاماته
+function exCard(s) {
+  if (!S.ex) return '';
+  const l = S.ex.link.get(s.id), x = l && l.x, rows = x ? S.ex.exams.filter(e => e.status !== 'draft' && (exFor(e, s) || exAtt(e, s))) : [];
+  return `<div class="qa"><div class="row"><h3 class="grow">اختباراته</h3><button class="btn ghost sm" id="exPick">${x ? 'تغيير الحساب' : 'ربط بحساب'}</button></div>
+    ${x ? `<div class="muted" style="font-size:14px">رقم الدخول <b class="tel">${esc(x.number)}</b> · الرمز <b class="tel">${esc(x.pin)}</b>${l.sure ? '' : ` · <span class="warn">الاسم هناك «${esc(x.full_name)}»، تأكد منه</span>`}</div>` : '<div class="muted">لا حساب له في منصة الاختبارات.</div>'}
+    ${rows.length ? `<ul class="files">${rows.map(e => { const a = exAtt(e, s), m = exMark(a); return `<li><span class="grow">${esc(e.title)}</span>${!a ? '<span class="badge off">لم يقدّم</span>' : a.status !== 'submitted' ? '<span class="badge wait">يؤدي الآن</span>' : m ? `<b class="tel">${num2(m.s)} / ${num2(m.m)}</b>${m.fin ? '' : '<span class="muted">آلية</span>'}` : '<span class="badge wait">بانتظار التصحيح</span>'}${a && a.status === 'submitted' ? `<button class="btn ghost sm" data-gr="${esc(e.id)}/${esc(a.id)}">الورقة</button>` : ''}</li>`; }).join('')}</ul>` : ''}</div>`;
+}
+function exCardBind(s) {
+  $('modal').querySelectorAll('[data-gr]').forEach(b => b.onclick = () => openEx('/grade/' + b.dataset.gr));
+  if (!$('exPick')) return;
+  $('exPick').onclick = () => {
+    modal('حساب ' + s.full_name, `<label class="f" for="epS">اختر حسابه في منصة الاختبارات</label><select class="in-txt" id="epS"><option value="">— حسب الاسم تلقائياً —</option>${S.ex.students.map(x => `<option value="${esc(x.number)}"${String(x.number) === s.ex_number ? ' selected' : ''}>${esc(x.full_name)} · ${esc(x.number)} · ${esc(x.specialty || '')}</option>`).join('')}</select>`,
+    [['حفظ', 'gold', async b => { b.disabled = true; try { patchLocal(s.id, await appApi('ex_link', { student_id: s.id, number: $('epS').value })); exLinks(); render(); profile(s); } catch (e) { b.disabled = false; fail(e); } }], ['رجوع', 'ghost', () => profile(s)]]);
+  };
+}
+
+function maybeModal() {
+  const l = S.students.filter(s => exAcc(s) && !exSure(s));
+  modal('هل هما الطالب نفسه؟', `<ul class="files" style="margin-top:0">${l.map(s => { const x = exAcc(s); return `<li data-m="${esc(s.id)}"><span class="grow">${esc(s.full_name)}<small class="muted">في الاختبارات: ${esc(x.full_name)} · ${esc([x.number, x.specialty, x.governorate].filter(Boolean).join(' · '))}</small></span><button class="btn green sm">نعم، هو نفسه</button></li>`; }).join('')}</ul><p class="muted" style="font-size:14px;margin:8px 0 0">إن لم يكن هو، فاختر حسابه الصحيح من بطاقة الطالب.</p>`, [['تم', 'ghost', closeModal]]);
+  $('modal').querySelectorAll('[data-m] .btn').forEach(b => b.onclick = async () => { const li = b.closest('li'), s = byId(li.dataset.m); b.disabled = true; try { patchLocal(s.id, await appApi('ex_link', { student_id: s.id, number: String(exAcc(s).number) })); exLinks(); render(); li.innerHTML = `<span class="grow">${esc(s.full_name)}</span><span class="badge">أُكّد ✔</span>`; } catch (e) { b.disabled = false; fail(e); } });
+}
+
+// ---------- مزامنة الطلاب ----------
+function syncModal() {
+  const X = S.ex, real = S.students.filter(s => s.specialty !== 'منسق'), mk = real.filter(s => !exAcc(s)), used = new Set([...X.link.values()].map(l => l.x.id)), only = X.students.filter(x => !used.has(x.id) && x.active !== false);
+  const ph = real.map(s => { const x = exAcc(s), l = X.link.get(s.id); if (!x || !l.sure) return null; const st = v => phoneInfo(v).ok ? phoneInfo(v).store : '', p = st(s.phone), q = st(exOf(s.id).parent_phone), c = {}; if ('phone' in x && p && st(x.phone) !== p) c.phone = p; if ('parent_phone' in x && q && st(x.parent_phone) !== q) c.parent_phone = q; return Object.keys(c).length ? { s, x, c } : null; }).filter(Boolean);
+  const govs = [...new Set(only.map(x => x.governorate || ''))].sort();
+  const li = (k, a, on, f) => a.map((z, i) => `<li><label class="chk grow"><input type="checkbox" data-k="${k}" data-i="${i}"${on ? ' checked' : ''}> ${f(z)}</label></li>`).join('');
+  modal('مزامنة الطلاب', `
+    <div class="qa"><h3>١. أنشئ حساباً في منصة الاختبارات (${mk.length})</h3>${mk.length ? `<div class="muted" style="font-size:14px">يُعطى كل منهم رقم دخول ورمزاً سرياً جديداً.</div><ul class="files sync">${li('mk', mk, true, s => `${esc(s.full_name)} <span class="muted">${esc(s.specialty)}</span>`)}</ul>` : '<div class="muted">كل طلابك لهم حسابات ✔</div>'}</div>
+    <div class="qa"><h3>٢. انقل الأرقام إلى منصة الاختبارات (${ph.length})</h3>${ph.length ? `<ul class="files sync">${li('ph', ph, true, z => `${esc(z.s.full_name)} <small class="muted">${Object.entries(z.c).map(([k, v]) => `${k === 'phone' ? 'الطالب' : 'ولي الأمر'}: <span class="tel">${esc(v)}</span>${z.x[k] ? ` بدل <span class="tel">${esc(z.x[k])}</span>` : ''}`).join(' · ')}</small>`)}</ul>` : '<div class="muted">الأرقام متطابقة ✔</div>'}</div>
+    <div class="qa"><h3>٣. أضف إلى هذه اللوحة من منصة الاختبارات (${only.length})</h3>${only.length ? `<div class="row"><span class="muted" style="font-size:14px">حدد من تريد:</span><select class="in-txt" id="syG" style="width:auto"><option value="*">اختر محافظة لتحديد طلابها…</option>${govs.map(g => `<option value="${esc(g)}">${esc(g || 'بلا محافظة')} (${only.filter(x => (x.governorate || '') === g).length})</option>`).join('')}</select></div><ul class="files sync">${li('on', only, false, x => `${esc(x.full_name)} <span class="muted">${esc([x.specialty, x.governorate].filter(Boolean).join(' · '))}</span>`)}</ul>` : '<div class="muted">لا أحد ✔</div>'}</div>`,
+  [['نفّذ المحدد', 'gold', async b => {
+    const pick = (k, a) => [...$('modal').querySelectorAll(`[data-k=${k}]:checked`)].map(i => a[+i.dataset.i]), A = pick('mk', mk), B = pick('ph', ph), C = pick('on', only); if (!A.length && !B.length && !C.length) return toast('لم تحدد شيئاً', true);
+    b.disabled = true; b.textContent = 'يُنفَّذ…'; const done = [];
+    try {
+      const at = new Date().toISOString();
+      if (A.length) {
+        let n = Math.max(1000, ...X.students.map(x => +x.number || 0)); const has = k => !X.students.length || k in X.students[0], st = v => phoneInfo(v).ok ? phoneInfo(v).store : '';
+        const rows = A.map(s => { const r = { id: crypto.randomUUID(), full_name: s.full_name, number: String(++n), pin: String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000), specialty: s.specialty || '', grade: s.grade || '', notes: '', active: true, updated_at: at }; if (has('governorate')) r.governorate = s.governorate || ''; if (has('phone')) r.phone = st(s.phone); if (has('parent_phone')) r.parent_phone = st(exOf(s.id).parent_phone); return r; });
+        await exq(exc().from('ex_students').insert(rows)); done.push(`أُنشئ ${rows.length} حساباً`);
+      }
+      for (const z of B) await exq(exc().from('ex_students').update({ ...z.c, updated_at: at }).eq('id', z.x.id)); if (B.length) done.push(`نُقلت أرقام ${B.length}`);
+      if (C.length) {
+        const st = v => phoneInfo(v || '').ok ? phoneInfo(v).store : '', add = await api('students_import', { rows: C.map(x => ({ full_name: x.full_name, phone: st(x.phone), governorate: x.governorate || '', grade: x.grade || '', specialty: x.specialty || '' })) }); S.students.push(...add);
+        const fam = C.map(x => ({ x, s: add.find(s => flat(s.full_name) === flat(x.full_name)) })).filter(z => z.s && st(z.x.parent_phone)).map(z => ({ student_id: String(z.s.id), parent_name: '', parent_phone: st(z.x.parent_phone), second_phone: '' }));
+        if (fam.length) (await ext('parents_save', { rows: fam })).forEach(e => S.extra[e.student_id] = e); done.push(`أُضيف ${add.length} طالباً إلى اللوحة`);
+      }
+      closeModal(); await loadEx(true); fillFilters(); render(); toast(done.join('، ') + ' ✔');
+    } catch (e) { await loadEx(true); fillFilters(); render(); closeModal(); if (e instanceof AuthError) return lock(e.message); toast((done.length ? done.join('، ') + '. ثم ' : '') + 'توقفت المزامنة: ' + errText(e), true); }
+  }], ['إلغاء', 'ghost', closeModal]], true);
+  if ($('syG')) $('syG').onchange = e => { if (e.target.value !== '*') $('modal').querySelectorAll('[data-k=on]').forEach(i => { i.checked = (only[+i.dataset.i].governorate || '') === e.target.value; }); };
+}
+
+// ---------- الملاحظات ----------
+let noteTab = 'open', noteAll = false;
+const notesOf = (id, done = false) => S.log.filter(l => l.kind === 'note' && l.student_id === id && l.done === done);
+const notesAll = done => S.log.filter(l => l.kind === 'note' && l.done === done && byId(l.student_id)).sort((a, b) => done ? String(b.done_at || b.created_at).localeCompare(String(a.done_at || a.created_at)) : ((a.follow_on && a.follow_on <= today() ? 0 : 1) - (b.follow_on && b.follow_on <= today() ? 0 : 1)) || b.created_at.localeCompare(a.created_at));
+const noteLi = (l, name = true) => { const s = byId(l.student_id), due = !l.done && l.follow_on && l.follow_on <= today();
+  return `<li data-n="${l.id}"${due ? ' class="due"' : ''}><div class="grow">${name ? `<button class="linkbtn" data-prof="${esc(s.id)}">${esc(s.full_name)}</button> ` : ''}${l.follow_on && !l.done ? `<span class="badge ${due ? 'off' : 'wait'}">${due ? 'حان موعدها' : esc(day(l.follow_on + 'T12:00'))}</span>` : ''}<div class="lnote">${esc(l.note)}</div><small class="muted">${esc(ago(l.created_at))}${l.done && l.done_at ? ` · عولجت ${esc(ago(l.done_at))}` : ''}</small></div>
+    <button class="btn ${l.done ? 'ghost' : 'green'} sm" data-nd="${l.done ? 0 : 1}">${l.done ? '↩ أعدها' : '✔ عولجت'}</button><button class="icon" data-ne title="تعديل الملاحظة" aria-label="تعديل الملاحظة">✎</button><button class="icon del" data-nx title="حذف الملاحظة" aria-label="حذف الملاحظة">🗑</button></li>`; };
+function notesCard() {
+  const o = notesAll(false), d = notesAll(true), l = noteTab === 'open' ? o : d, cut = noteAll ? l : l.slice(0, 8);
+  return `<section class="card" id="notesCard"><div class="chead"><h2 class="ruqaa">الملاحظات</h2><span class="sp"></span><button class="btn gold sm" id="ntNew">＋ ملاحظة</button></div>
+    <div class="tabs" style="padding:10px 18px 0;margin:0"><button class="btn ghost sm${noteTab === 'open' ? ' on' : ''}" data-nt="open">لم تُعالج (${o.length})</button><button class="btn ghost sm${noteTab === 'done' ? ' on' : ''}" data-nt="done">عولجت (${d.length})</button></div>
+    <ul class="files notes">${cut.map(x => noteLi(x)).join('') || `<li class="muted">${noteTab === 'open' ? 'لا توجد ملاحظات تنتظر المعالجة ✔' : 'لا توجد ملاحظات معالجة بعد.'}</li>`}</ul>${l.length > cut.length ? `<div style="padding:0 18px 12px"><button class="btn ghost sm" id="ntMore">عرض الكل (${l.length})</button></div>` : ''}</section>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target, tb = t.closest('[data-nt]'); if (tb) { noteTab = tb.dataset.nt; noteAll = false; return render(); }
+  if (t.closest('#ntMore')) { noteAll = true; return render(); }
+  if (t.closest('#ntNew')) return noteNew();
+  const li = t.closest('[data-n]'); if (!li || !t.closest('[data-nd],[data-ne],[data-nx]')) return;
+  const l = S.log.find(x => String(x.id) === li.dataset.n), inM = !!li.closest('#modal'), s = byId(l.student_id), again = () => { render(); if (inM) noteAdd(s); };
+  if (t.closest('[data-ne]')) return noteEdit(l, inM);
+  try {
+    if (t.closest('[data-nx]')) { if (!confirm('حذف هذه الملاحظة؟')) return; await appApi('log_delete', { id: l.id }); S.log = S.log.filter(x => x !== l); toast('حُذفت الملاحظة'); }
+    else { const d = t.closest('[data-nd]').dataset.nd === '1'; Object.assign(l, await appApi('log_done', { id: l.id, done: d })); toast(d ? 'انتقلت إلى «عولجت» ✔' : 'عادت إلى «لم تُعالج»'); }
+    again();
+  } catch (er) { fail(er); }
+});
+function noteNew() {
+  if (!needLog()) return;
+  modal('ملاحظة جديدة', `<label class="f" for="nwS">عن أي طالب؟</label><select class="in-txt" id="nwS"><option value="">— اختر الطالب —</option>${[...S.students].sort((a, b) => a.full_name.localeCompare(b.full_name, 'ar')).map(s => `<option value="${esc(s.id)}">${esc(s.full_name)}</option>`).join('')}</select>
+    <label class="f" for="ntT">الملاحظة</label><textarea class="in-txt" id="ntT" style="min-height:100px"></textarea>${followPick()}`,
+  [['حفظ', 'gold', async b => { const s = byId($('nwS').value), t = $('ntT').value.trim(); if (!s) return toast('اختر الطالب', true); if (!t) return toast('اكتب الملاحظة', true); b.disabled = true; if (await addLog(s, 'note', 'student', { note: t, follow_on: $('fwD').value })) { noteTab = 'open'; closeModal(); render(); toast('حُفظت الملاحظة ✔'); } else b.disabled = false; }], ['إلغاء', 'ghost', closeModal]]);
+  followBind();
+}
+function noteEdit(l, back) {
+  const s = byId(l.student_id), end = () => back ? noteAdd(s) : closeModal();
+  modal('تعديل ملاحظة ' + s.full_name, `<textarea class="in-txt" id="ntT" style="min-height:110px" aria-label="الملاحظة">${esc(l.note)}</textarea>${followPick()}`, [['حفظ', 'gold', async b => { const t = $('ntT').value.trim(); if (!t) return toast('اكتب الملاحظة', true); b.disabled = true; try { Object.assign(l, await appApi('log_edit', { id: l.id, note: t, follow_on: $('fwD').value })); render(); end(); toast('حُفظت الملاحظة ✔'); } catch (e) { b.disabled = false; fail(e); } }], ['رجوع', 'ghost', end]]);
+  followBind(); $('fwD').value = l.follow_on || ''; $('fwD').onchange();
+}
+
+// ---------- فحص الاتصال: يقول أين المشكلة بالضبط ----------
+async function netCheck() {
+  const hit = async u => { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { await fetch(u, { mode: 'no-cors', cache: 'no-store', signal: c.signal }); return true; } catch { return false; } finally { clearTimeout(t); } };
+  modal('فحص الاتصال', '<div class="empty"><span class="spin"></span> جارٍ الفحص…</div>', [['إغلاق', 'ghost', closeModal]]);
+  const [net, a, b] = await Promise.all([Promise.all([hit('https://api.github.com/zen'), hit('https://www.google.com/generate_204')]).then(r => r.some(Boolean)), hit(SUPABASE_URL + '/auth/v1/health'), hit(EX_URL + '/auth/v1/health')]);
+  const box = $('modal').querySelector('.cbody'); if (!box) return;
+  const r = (ok, t) => `<li><span class="grow">${t}</span><span class="badge${ok ? '' : ' off'}">${ok ? 'يعمل ✔' : 'لا يعمل ✕'}</span></li>`;
+  box.innerHTML = `<ul class="files" style="margin-top:0">${r(net, 'الإنترنت')}${r(a, 'قاعدة الطلاب والتواصل')}${r(b, 'قاعدة منصة الاختبارات')}</ul><div class="notice">${!net ? 'هاتفك غير متصل بالإنترنت الآن.' : a && b ? 'الاتصال سليم. أعد المحاولة.' : !a && !b ? 'الإنترنت يعمل، لكن شبكتك لا تصل إلى Supabase. شغّل VPN، أو غيّر «DNS الخاص» في إعدادات الهاتف إلى one.one.one.one ثم أعد المحاولة.' : 'إحدى القاعدتين لا تجيب. افتح supabase.com وتأكد أن مشروعها ليس متوقفاً (Paused).'}</div>`;
+}
+
 // ---------- تحميل البيانات ----------
 async function load(manual, quiet) {
   if (!quiet) $('appErr').hidden = true;
@@ -714,7 +938,8 @@ async function load(manual, quiet) {
     if (!S.templates.find(t => t.id === S.tplId)) S.tplId = S.templates[0] ? S.templates[0].id : '';
     if (!S.dirty) loadTpl();
     if (S.svId && !svById(S.svId)) S.svId = '';
-    S.loaded = true;
+    S.loaded = true; if (S.ex) exLinks();
+    loadEx(manual);
     fillFilters(); route(manual); putCache(); takeShared();
     if (manual) toast('وصلت آخر البيانات');
     if (had) { const n = S.responses.filter(r => !had.has(r.id + r.updated_at)); if (n.length) toast(n.length === 1 ? `وصلت إجابة ${byId(n[0].student_id)?.full_name || ''}` : `وصلت ${n.length} إجابات جديدة`); }
@@ -727,7 +952,7 @@ async function load(manual, quiet) {
 }
 
 // ---------- التنقل بين الأقسام ----------
-const TABS = ['home', 'students', 'files', 'surveys', 'send'];
+const TABS = ['home', 'students', 'exams', 'files', 'surveys', 'send'];
 let tab = 'home', sub = [];
 const go = h => { if (location.hash !== '#' + h) history.pushState(null, '', '#' + h); closeModal(); route(); };   // فوري، بلا انتظار hashchange
 let skipHash = false;
@@ -751,7 +976,7 @@ function render() {
   if (!S.loaded) return;
   const n = pending().length, a = document.querySelector('#nav [data-t=surveys]');
   a.querySelector('.dot')?.remove(); if (n) a.insertAdjacentHTML('beforeend', `<span class="dot" title="إجابات تنتظر المراجعة">${n}</span>`);
-  ({ home: renderHome, students: renderStudents, files: renderFiles, surveys: renderSurveys, send: renderSend })[tab]();
+  ({ home: renderHome, students: renderStudents, exams: renderExams, files: renderFiles, surveys: renderSurveys, send: renderSend })[tab]();
 }
 
 // تصل الإجابات الجديدة وحدها كل نصف دقيقة ما دامت اللوحة مفتوحة أمامك
@@ -773,6 +998,8 @@ function renderHome() {
   }
   const todo = [], pend = pending(), none = all.filter(s => !hasAny(s)), bad = all.filter(hasBad);
   if (pend.length) todo.push([pend.length, 'إجابات تحتاج إلى نظرك', 'رقم ناقص، أو يختلف عن الرقم المحفوظ', 'review', 'راجعها', 'gold']);
+  const wait = S.ex ? S.ex.exams.reduce((t, e) => t + Math.max(0, (e.submitted || 0) - (e.graded || 0)), 0) : 0;
+  if (wait) todo.push([wait, 'أوراق بانتظار التصحيح', S.ex.exams.filter(e => e.submitted > e.graded).slice(0, 3).map(e => e.title).join('، '), 'go:exams', 'صحّحها', 'gold']);
   const cus = all.filter(s => s.custom_msg && !s.custom_sent_at), due = dueNow();
   if (cus.length) todo.push([cus.length, 'رسائل خاصة لم تُرسل', cus.slice(0, 3).map(s => s.full_name).join('، '), 'custom', 'أرسلها', 'gold']);
   const rdy = all.filter(s => ownFiles(s.id).length), late = S.files.filter(f => f.sent_at && !f.opened_at && Date.now() - new Date(f.sent_at) > 2 * DAY);
@@ -789,6 +1016,7 @@ function renderHome() {
       <a class="stat" href="#surveys"><b>${S.responses.length}</b><span>إجابة وصلت</span></a>
     </div>
     ${due.length ? `<section class="card"><div class="chead"><h2 class="ruqaa">متابعات اليوم</h2><span class="muted">(${due.length})</span></div><ul class="todo">${due.map(l => { const s = byId(l.student_id), r = dialNo(s, l.role) ? l.role : ['parent', 'student', 'second'].find(x => dialNo(s, x)); return `<li data-fl="${l.id}"><span class="t"><button class="linkbtn" data-prof="${esc(s.id)}">${esc(s.full_name)}</button><small>${esc([l.result && `${KIND[l.kind].slice(2)}: ${l.result}`, l.note].filter(Boolean).join(' · ') || KIND[l.kind])}</small></span>${r ? `<button class="btn gold sm" data-call="${esc(s.id)}" data-role="${r}">${PHONE} ${ROLE_LABEL[r]}</button>` : ''}<button class="btn ghost sm" data-fdone="${l.id}">✔ تمّ</button></li>`; }).join('')}</ul></section>` : ''}
+    ${notesCard()}
     <section class="card"><div class="chead"><h2 class="ruqaa">يحتاج إلى عمل</h2></div>
       ${todo.length ? `<ul class="todo">${todo.map(([n, t, d, a, l, c]) => `<li><span class="n">${n}</span><span class="t"><b>${esc(t)}</b><small>${esc(d)}</small></span><button class="btn ${c} sm" data-do="${esc(a)}">${l}</button></li>`).join('')}</ul>` : '<div class="empty">لا شيء الآن. كل الأرقام محفوظة والاستبيانات مكتملة ✔</div>'}</section>
     <section class="card"><div class="chead"><h2 class="ruqaa">أعمال سريعة</h2></div><div class="cbody row">
@@ -823,7 +1051,7 @@ function fillFilters() {
   });
 }
 const isSent = s => !!s.last_contacted_at || !!exOf(s.id).parent_at || !!exOf(s.id).second_at;
-const ST = { all: () => true, joined: s => s.joined, notjoined: s => !s.joined, sent: isSent, unsent: s => !isSent(s), files: s => ownFiles(s.id).length > 0, custom: s => !!s.custom_msg,
+const ST = { all: () => true, joined: s => s.joined, notjoined: s => !s.joined, sent: isSent, unsent: s => !isSent(s), files: s => ownFiles(s.id).length > 0, custom: s => !!s.custom_msg, notes: s => notesOf(s.id).length > 0,
   noparent: s => !hasFam(s), nophone: s => !hasAny(s), badphone: hasBad };
 function visible() {
   const q = norm(F.q), qd = toLatin(F.q).replace(/\D/g, '').replace(/^0+/, '');
@@ -867,10 +1095,11 @@ function renderStudents() {
           ${open.length ? (no.length ? `<button type="button" class="tag g" data-act="answers" title="${esc(no.map(o => o.title).join('، '))}">لم يجب عن ${no.length === 1 ? 'استبيان' : no.length + ' استبيانات'}</button>` : '<span class="badge">أجاب ✔</span>') : ''}${s.custom_msg ? `<button type="button" class="tag g" data-act="profile">✉ رسالة خاصة${s.custom_sent_at ? ' ✔' : ''}</button>` : ''}</div>
         <div class="fam">${nums || '<span class="last">بلا رقم بعد</span>'}</div>
         ${ownFiles(s.id).length ? `<div class="meta">${ownFiles(s.id).map(f => `<button type="button" class="fchip" data-act="files" title="${esc(f.name)}">📎 ${esc(f.name)}</button>`).join('')}</div>` : ''}
-        ${s.notes ? `<div class="note">📝 ${esc(s.notes)}</div>` : ''}
+        ${s.notes ? `<div class="note">ℹ ${esc(s.notes)}</div>` : ''}
       </div>
       <div class="acts">
         <label class="sw" title="علّم الطالب أنه انضمّ"><input type="checkbox" data-act="join"${s.joined ? ' checked' : ''}><span class="k"></span><span class="t">${s.joined ? 'انضمّ' : 'انضمّ؟'}</span></label>
+        <button class="icon${notesOf(s.id).length ? ' has' : ''}" data-act="note" title="ملاحظات" aria-label="ملاحظات ${esc(s.full_name)}">📝${notesOf(s.id).length ? `<b>${notesOf(s.id).length}</b>` : ''}</button>
         <button class="icon" data-act="answers" title="إجاباته ورابطه الشخصي" aria-label="إجابات ${esc(s.full_name)}">📋</button>
         <button class="icon" data-act="files" title="ملفاته" aria-label="ملفات ${esc(s.full_name)}">📎</button>
         <button class="icon" data-act="edit" title="تعديل" aria-label="تعديل ${esc(s.full_name)}">✎</button>
@@ -888,6 +1117,7 @@ $('list').addEventListener('click', async ev => {
   if (act === 'wa') compose(s, el.dataset.role);
   else if (act === 'call') callTo(s, el.dataset.role);
   else if (act === 'profile') profile(s);
+  else if (act === 'note') noteAdd(s);
   else if (act === 'files') filesModal(s.id);
   else if (act === 'answers') answersModal(s);
   else if (act === 'edit') editStudent(s);
@@ -933,8 +1163,9 @@ async function markSent(s, role = 'student', text = '') {
 function compose(s, role, sms) {
   modal(`${sms ? 'رسالة قصيرة' : 'رسالة'} إلى ${role === 'student' ? s.full_name : 'أهل ' + s.full_name}`, `
     <label class="f" for="cTpl">ابدأ من نص محفوظ</label><select class="in-txt" id="cTpl"><option value="">— رسالة فارغة —</option>${s.custom_msg ? '<option value="*">★ رسالته الخاصة</option>' : ''}${S.templates.map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')}</select>
-    <label class="f" for="cTxt">الرسالة</label><textarea class="in-txt" id="cTxt" style="min-height:210px"></textarea>`,
-  [[sms ? 'فتح الرسائل' : 'فتح واتساب', 'gold', () => { const t = $('cTxt').value.trim(), cus = $('cTpl').value === '*'; if (sms) { openSms(dialNo(s, role), t); addLog(s, 'sms', role, { note: t.slice(0, 160) }); } else { openWa(s, role, t); markSent(s, role, t); } if (cus) customSent(s); closeModal(); }], ['نسخ', 'ghost', () => copy($('cTxt').value)], ['إلغاء', 'ghost', closeModal]]);
+    <label class="f" for="cTxt">الرسالة</label><textarea class="in-txt" id="cTxt" style="min-height:190px"></textarea>
+    ${S.v4 ? '<label class="f" for="cNote">📝 ملاحظة لك عن الطالب (لا تُرسل، وتظهر في الرئيسية)</label><input class="in-txt" id="cNote">' : ''}`,
+  [[sms ? 'فتح الرسائل' : 'فتح واتساب', 'gold', () => { const t = $('cTxt').value.trim(), cus = $('cTpl').value === '*'; if (sms) { openSms(dialNo(s, role), t); addLog(s, 'sms', role, { note: t.slice(0, 160) }); } else { openWa(s, role, t); markSent(s, role, t); } if (cus) customSent(s); const nt = $('cNote')?.value.trim(); if (nt) addLog(s, 'note', role, { note: nt }); closeModal(); }], ['نسخ', 'ghost', () => copy($('cTxt').value)], ['إلغاء', 'ghost', closeModal]]);
   const set = () => { const t = S.templates.find(x => x.id === $('cTpl').value); $('cTxt').value = $('cTpl').value === '*' ? fill(s.custom_msg, s, role, { all: false, sv: '' }) : t ? fill(t.body, s, role) : ''; };
   $('cTpl').value = s.custom_msg && !s.custom_sent_at ? '*' : S.tplId; set(); $('cTpl').onchange = set;
 }
@@ -948,9 +1179,11 @@ $('sendTo').onchange = () => { localStorage.setItem('contacts.sendTo', $('sendTo
 $('sendSv').onchange = e => { S.svId = e.target.value; if (!S.svId && /^(noans|ans)$/.test(S.aud)) S.aud = 'all'; render(); };
 $('aud').onchange = e => { S.aud = e.target.value; render(); };
 const rolesNow = () => SEND_TO[$('sendTo').value] || ['parent'];
+const AUDX = { exno: s => { const e = exById(S.exId); return e && exSure(s) && exFor(e, s) && exAtt(e, s)?.status !== 'submitted'; }, exgr: s => { const e = exById(S.exId); return e && !!markTxt(exAtt(e, s)); }, exacc: s => !!exSure(s) };
+$('sendEx').onchange = e => { S.exId = e.target.value; if (!S.exId && /^ex(no|gr)$/.test(S.aud)) S.aud = 'all'; render(); };
 function audience() {
   const a = S.aud, v = svById(S.svId);
-  return S.students.filter(s => a === 'sel' ? S.sel.has(String(s.id)) : a === 'noans' ? v && !respOf(v.id, s.id) : a === 'ans' ? v && respOf(v.id, s.id) : a.startsWith('sp:') ? s.specialty === a.slice(3) : (ST[a] || ST.all)(s));
+  return S.students.filter(s => a === 'sel' ? S.sel.has(String(s.id)) : a === 'noans' ? v && !respOf(v.id, s.id) : a === 'ans' ? v && respOf(v.id, s.id) : AUDX[a] ? S.ex && AUDX[a](s) : a.startsWith('sp:') ? s.specialty === a.slice(3) : (ST[a] || ST.all)(s));
 }
 // الرقم المكرر لا يُراسَل مرتين للطالب نفسه
 function queue() {
@@ -965,10 +1198,12 @@ function renderSend() {
   if (S.aud === 'sel' && !nSel) S.aud = 'all';
   const specs = [...new Set(S.students.map(s => s.specialty).filter(Boolean))];
   const opts = [['all', `كل الطلاب (${S.students.length})`], nSel && ['sel', `المحددون (${nSel})`], v && ['noans', `من لم يجب عن الاستبيان (${missing(v).length})`], v && ['ans', `من أجاب عن الاستبيان (${S.students.length - missing(v).length})`],
-    ...specs.map(x => ['sp:' + x, `${x} (${S.students.filter(s => s.specialty === x).length})`]), S.students.some(s => s.custom_msg) && ['custom', `لهم رسالة خاصة (${S.students.filter(s => s.custom_msg).length})`], ['notjoined', 'لم ينضمّوا'], ['unsent', 'لم يُراسَلوا من قبل']].filter(Boolean);
+    ...specs.map(x => ['sp:' + x, `${x} (${S.students.filter(s => s.specialty === x).length})`]), S.students.some(s => s.custom_msg) && ['custom', `لهم رسالة خاصة (${S.students.filter(s => s.custom_msg).length})`], S.ex && exById(S.exId) && ['exno', `لم يقدّموا الاختبار (${S.students.filter(s => AUDX.exno(s)).length})`], S.ex && exById(S.exId) && ['exgr', `صُحّحت أوراقهم (${S.students.filter(s => AUDX.exgr(s)).length})`], S.ex && ['exacc', `لهم حساب في منصة الاختبارات (${S.students.filter(exSure).length})`], ['notjoined', 'لم ينضمّوا'], ['unsent', 'لم يُراسَلوا من قبل']].filter(Boolean);
   if (!opts.some(o => o[0] === S.aud)) S.aud = 'all';
   $('aud').innerHTML = opts.map(([k, l]) => `<option value="${esc(k)}"${k === S.aud ? ' selected' : ''}>${esc(l)}</option>`).join('');
   $('sendSv').innerHTML = '<option value="">— بلا استبيان —</option>' + S.surveys.filter(x => x.active || x.id === S.svId).map(x => `<option value="${esc(x.id)}"${x.id === S.svId ? ' selected' : ''}>${esc(x.title)}</option>`).join('');
+  $('sendExW').hidden = $('chipsEx').hidden = !S.ex;
+  if (S.ex) $('sendEx').innerHTML = '<option value="">— بلا اختبار —</option>' + S.ex.exams.filter(x => x.status !== 'draft').map(x => `<option value="${esc(x.id)}"${x.id === S.exId ? ' selected' : ''}>${esc(x.title)}</option>`).join('');
   const q = queue(), have = new Set(q.map(x => x.s.id)), no = audience().filter(s => !have.has(s.id)), done = q.filter(x => inRound(x.s, x.r)).length;
   $('roundInfo').textContent = q.length ? `فُتحت رسائل ${done} من ${q.length}` : '';
   $('btnGroup').disabled = !q.length; $('btnRound').hidden = !done;
@@ -988,10 +1223,13 @@ $('btnGroup').onclick = () => {
   const text = $('tplBody').value;
   if (!text.trim()) return toast('اكتب نص الرسالة أولاً', true);
   if (text.includes(SV_TAG) && !S.svId) { $('sendSv').focus(); return toast('النص فيه رابط استبيان: اختر الاستبيان أولاً', true); }
-  let q = queue().filter(x => msgFor(x.s, x.r)); if (!q.length) return toast('الرسالة فارغة عند كل هؤلاء الطلاب', true);
+  if (/\{(اسم_الاختبار|العلامة)\}/.test(text) && !exById(S.exId)) { $('sendEx').focus(); return toast('النص يذكر اختباراً: اختر الاختبار أولاً', true); }
+  const q0 = queue(); let q = q0.filter(x => exReady(text, x.s) && msgFor(x.s, x.r)); if (!q.length) return toast('لا أحد من هؤلاء تكتمل له الرسالة (رسالة فارغة، أو لا حساب له أو لا علامة)', true);
+  if (q.length < q0.length) toast(`استُثني ${q0.length - q.length} لأن بياناتهم ناقصة لهذه الرسالة`);
   const skipped = new Set(), key = x => x.s.id + '|' + x.r;
   if (q.every(x => inRound(x.s, x.r))) { if (!confirm('راسلت كل هؤلاء في هذه الجولة. أبدأ إرسالاً جديداً لهم؟')) return; newRound(); render(); }
   modal('الإرسال', '<div id="gsBody"></div>', [['فتح واتساب', 'gold', next], ['تخطّي', 'ghost', () => { const c = cur(); if (c) { skipped.add(key(c)); draw(); } }], ['إغلاق', 'ghost', closeModal]]);
+  $('gsBody').onclick = e => { const b = e.target.closest('[data-gn]'); if (!b) return; const s = byId(b.dataset.gn), t = $('gsN').value.trim(); if (!t) return toast('اكتب الملاحظة', true); addLog(s, 'note', 'student', { note: t }).then(ok => { if (ok) { if ($('gsN')) $('gsN').value = ''; toast('حُفظت الملاحظة عن ' + s.full_name); } }); };
   const [bGo, bSkip] = $('modal').querySelectorAll('.foot .btn');
   const cur = () => q.find(x => !inRound(x.s, x.r) && !skipped.has(key(x)));
   function next() { const c = cur(); if (!c) return; const t = msgFor(c.s, c.r); openWa(c.s, c.r, t); markSent(c.s, c.r, t); if (text.includes('{رسالة_خاصة}')) customSent(c.s); draw(); }
@@ -1002,6 +1240,7 @@ $('btnGroup').onclick = () => {
     $('gsBody').innerHTML = `<div class="row"><b>${done} من ${q.length}</b><span class="prog"><i style="width:${done / q.length * 100}%"></i></span></div>` + (c ? `
       <div class="gsto"><b>${esc(c.s.full_name)}</b> <span class="tag g">${ROLE_LABEL[c.r]}</span> <span class="phone">${esc(phoneInfo(phoneOf(c.s, c.r)).show)}</span></div>
       <div class="preview">${esc(msgFor(c.s, c.r))}</div>
+      ${S.v4 ? `<div class="row" style="margin-top:8px"><input class="in-txt" id="gsN" placeholder="📝 ملاحظة لك عن هذا الطالب" aria-label="ملاحظة" style="flex:1;width:auto"><button class="btn ghost sm" data-gn="${esc(c.s.id)}">حفظ</button></div>` : ''}
       <p class="muted" style="font-size:13.5px;margin:8px 0 0">يفتح واتساب والرسالة مكتوبة. اضغط إرسال هناك ثم ارجع إلى هنا للتالي.</p>`
       : `<div class="empty">${skipped.size ? `انتهت القائمة، وتخطّيت ${skipped.size}.` : 'فُتحت رسائل الجميع ✔'}</div>`);
   }
@@ -1011,10 +1250,10 @@ $('btnGroup').onclick = () => {
 // يرسل لكل طالب رسالته الخاصة
 function sendCustom() { if (!dirtyOk()) return; draftTpl('الرسائل الخاصة', '{رسالة_خاصة}'); S.aud = 'custom'; S.svId = ''; newRound(); go('send'); }
 // نصوص الرسائل
-[...PLACE.map(p => p[0]), SV_TAG, FILES_TAG].forEach(k => {
+[...PLACE.map(p => p[0]), SV_TAG, FILES_TAG, ...EXPLACE.map(p => p[0])].forEach((k, n) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = k;
   b.onclick = () => { const ta = $('tplBody'), a = ta.selectionStart ?? ta.value.length, z = ta.selectionEnd ?? a; ta.value = ta.value.slice(0, a) + k + ta.value.slice(z); ta.focus(); ta.selectionStart = ta.selectionEnd = a + k.length; markDirty(); };
-  $('chips').append(b);
+  $(n < PLACE.length + 2 ? 'chips' : 'chipsEx').append(b);
 });
 const curTpl = () => S.templates.find(t => t.id === S.tplId);
 function loadTpl() {
@@ -1063,15 +1302,15 @@ async function loadLog() {
   try { S.log = await appApi('load'); S.v4 = true; $('logWarn').hidden = true; }
   catch (e) { if (e instanceof AuthError) throw e; if (isNet(e)) throw e; S.log = []; S.v4 = false; $('logWarn').hidden = false; $('logWarn').textContent = errText(e); }
 }
-function needLog() { if (!S.v4) toast('شغّل ملف 4_app.sql في Supabase أولاً ثم اضغط «تحديث»', true); return S.v4; }
+function needLog() { if (!S.v4) toast('شغّل ملف 5_notes.sql في Supabase أولاً ثم اضغط «تحديث»', true); return S.v4; }
 const isNet = e => /failed to fetch|networkerror|load failed|err_internet|timeout/i.test(String(e && e.message || e));
 const logOf = id => S.log.filter(l => l.student_id === id);
 const today = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const dueNow = () => S.log.filter(l => l.follow_on && !l.done && l.follow_on <= today() && byId(l.student_id)).sort((a, b) => a.follow_on.localeCompare(b.follow_on));
+const dueNow = () => S.log.filter(l => l.kind !== 'note' && l.follow_on && !l.done && l.follow_on <= today() && byId(l.student_id)).sort((a, b) => a.follow_on.localeCompare(b.follow_on));
 const whom = (s, r) => r === 'student' ? s.full_name : `${exOf(s.id).parent_name || 'أهل'} ${exOf(s.id).parent_name ? `(${ROLE_LABEL[r]})` : s.full_name}`;
 async function addLog(s, kind, role, more = {}) {
-  if (!S.v4) return;
-  try { S.log.unshift(await appApi('log_add', { student_id: s.id, kind, role, ...more })); render(); } catch (e) { if (e instanceof AuthError) return lock(e.message); toast('لم يُسجَّل في السجل: ' + errText(e), true); }
+  if (!S.v4) return false;
+  try { S.log.unshift(await appApi('log_add', { student_id: s.id, kind, role, ...more })); render(); return true; } catch (e) { if (e instanceof AuthError) return lock(e.message); toast('لم يُسجَّل في السجل: ' + errText(e), true); return false; }
 }
 
 // ---------- فتح التطبيقات ----------
@@ -1104,7 +1343,8 @@ function callResult(s, role, n) {
 }
 function noteAdd(s) {
   if (!needLog()) return;
-  modal('ملاحظة عن ' + s.full_name, `<textarea class="in-txt" id="ntT" style="min-height:110px" aria-label="الملاحظة"></textarea>${followPick()}`, [['حفظ', 'gold', async b => { const t = $('ntT').value.trim(); if (!t) return toast('اكتب الملاحظة', true); b.disabled = true; await addLog(s, 'note', 'student', { note: t, follow_on: $('fwD').value }); profile(s); }], ['رجوع', 'ghost', () => profile(s)]]);
+  const old = [...notesOf(s.id), ...notesOf(s.id, true).slice(0, 5)];
+  modal('ملاحظات ' + s.full_name, `${old.length ? `<ul class="files notes" style="margin:0 0 10px;padding:0">${old.map(l => noteLi(l, false)).join('')}</ul>` : ''}<label class="f" for="ntT">ملاحظة جديدة</label><textarea class="in-txt" id="ntT" style="min-height:110px" aria-label="الملاحظة"></textarea>${followPick()}`, [['حفظ', 'gold', async b => { const t = $('ntT').value.trim(); if (!t) return toast('اكتب الملاحظة', true); b.disabled = true; if (await addLog(s, 'note', 'student', { note: t, follow_on: $('fwD').value })) { toast('حُفظت الملاحظة ✔'); noteAdd(s); } else b.disabled = false; }], ['بطاقة الطالب', 'ghost', () => profile(s)], ['إغلاق', 'ghost', closeModal]]);
   followBind();
 }
 
@@ -1112,7 +1352,7 @@ function noteAdd(s) {
 function logHtml(l) {
   return `<li data-l="${l.id}"><div class="grow"><b>${KIND[l.kind]}</b>${l.kind === 'note' ? '' : ` <span class="muted">${ROLE_LABEL[l.role] || ''}</span>`}${l.result ? ` <span class="badge${l.result === 'ردّ' ? '' : ' off'}">${esc(l.result)}</span>` : ''}
     <small class="muted">${esc(new Date(l.created_at).toLocaleString('ar-SY', { dateStyle: 'medium', timeStyle: 'short' }))}</small>${l.note ? `<div class="lnote">${esc(l.note)}</div>` : ''}
-    ${l.follow_on ? `<label class="chk" style="font-size:14px"><input type="checkbox" data-done${l.done ? ' checked' : ''}> متابعة ${esc(day(l.follow_on + 'T12:00'))}${l.done ? ' (تمّت)' : ''}</label>` : ''}</div><button class="icon del" data-ld title="حذف من السجل" aria-label="حذف من السجل">✕</button></li>`;
+    ${l.follow_on || l.kind === 'note' ? `<label class="chk" style="font-size:14px"><input type="checkbox" data-done${l.done ? ' checked' : ''}> ${l.kind === 'note' ? 'عولجت' : 'تمّت المتابعة'}${l.follow_on ? ` · ${esc(day(l.follow_on + 'T12:00'))}` : ''}</label>` : ''}</div><button class="icon del" data-ld title="حذف من السجل" aria-label="حذف من السجل">✕</button></li>`;
 }
 function profile(s) {
   const nums = ['student', 'parent', 'second'].filter(r => phoneOf(s, r)), logs = logOf(s.id), x = exOf(s.id);
@@ -1122,12 +1362,13 @@ function profile(s) {
     <div class="qa"><div class="row"><h3 class="grow">رسالة خاصة بهذا الطالب</h3><span id="cmS"></span></div>
       <textarea class="in-txt" id="cmT" style="min-height:90px" placeholder="مثال: أحسنت في اختبار الفيزياء يا {الاسم_الأول}، وننتظرك يوم السبت.">${esc(s.custom_msg || '')}</textarea>
       <div class="row" style="margin-top:6px"><button class="btn green sm" id="cmSave">حفظ</button>${nums.filter(r => phoneInfo(phoneOf(s, r)).wa).map(r => `<button class="btn gold sm" data-cm="${r}">${WA} أرسلها إلى ${ROLE_LABEL[r]}</button>`).join('')}</div></div>
-    ${s.notes ? `<div class="note">📝 ${esc(s.notes)}</div>` : ''}
-    <div class="qa"><div class="row"><h3 class="grow">سجل التواصل</h3><button class="btn ghost sm" data-p2="note">＋ ملاحظة أو متابعة</button></div><ul class="files" id="lgL">${logs.slice(0, 30).map(logHtml).join('') || '<li class="muted">لا شيء بعد. المكالمات والرسائل تُسجَّل هنا تلقائياً.</li>'}</ul></div>`,
+    ${s.notes ? `<div class="note">ℹ ${esc(s.notes)}</div>` : ''}
+    ${exCard(s)}
+    <div class="qa"><div class="row"><h3 class="grow">سجل التواصل</h3><button class="btn ghost sm" data-p2="note">📝 الملاحظات${notesOf(s.id).length ? ` (${notesOf(s.id).length})` : ''}</button></div><ul class="files" id="lgL">${logs.slice(0, 30).map(logHtml).join('') || '<li class="muted">لا شيء بعد. المكالمات والرسائل تُسجَّل هنا تلقائياً.</li>'}</ul></div>`,
   [['✎ تعديل', 'ghost', () => editStudent(s)], ['📋 إجاباته', 'ghost', () => answersModal(s)], ['📎 ملفاته', 'ghost', () => filesModal(s.id)], ['📇 حفظ بالهاتف', 'ghost', () => saveContacts([s])], ['إغلاق', 'ghost', closeModal]], true);
   const st = () => { $('cmS').innerHTML = !s.custom_msg ? '' : s.custom_sent_at ? `<span class="badge">أُرسلت ${esc(ago(s.custom_sent_at))}</span>` : '<span class="badge off">لم تُرسل بعد</span>'; };
   const save = async () => { const t = $('cmT').value.trim(); if (t === (s.custom_msg || '')) return true; if (!needLog()) return false; try { patchLocal(s.id, await appApi('msg_save', { student_id: s.id, text: t })); render(); if ($('cmS')) st(); return true; } catch (e) { fail(e); return false; } };
-  st();
+  st(); exCardBind(s);
   $('cmSave').onclick = async () => { if (await save()) toast(s.custom_msg ? 'حُفظت الرسالة الخاصة ✔' : 'لا رسالة خاصة الآن'); };
   $('modal').querySelectorAll('[data-cm]').forEach(b => b.onclick = async () => {
     const t = $('cmT').value.trim(), r = b.dataset.cm; if (!t) { $('cmT').focus(); return toast('اكتب الرسالة أولاً', true); }
@@ -1140,7 +1381,7 @@ function profile(s) {
   $('lgL').onchange = e => { if (e.target.matches('[data-done]')) followDone(e.target.closest('[data-l]').dataset.l, e.target.checked); };
 }
 async function customSent(s) { if (!s.custom_msg || !S.v4) return; try { patchLocal(s.id, await appApi('msg_sent', { student_id: s.id })); render(); } catch (e) { fail(e); } }
-async function followDone(id, done = true) { const l = S.log.find(x => String(x.id) === String(id)); try { Object.assign(l, await appApi('log_done', { id: +id, done })); render(); if (done) toast('تمّت المتابعة ✔'); } catch (e) { fail(e); } }
+async function followDone(id, done = true) { const l = S.log.find(x => String(x.id) === String(id)); try { Object.assign(l, await appApi('log_done', { id: +id, done })); render(); if (done) toast('تمّ ✔'); } catch (e) { fail(e); } }
 
 // ---------- جهات اتصال الهاتف ----------
 function saveContacts(list) {
@@ -1200,7 +1441,7 @@ function putCache() {
   if (j !== cacheSeen) { cacheSeen = j; APP.cachePut(JSON.stringify({ at: new Date().toISOString(), ...d })); }
 }
 function useCache() {
-  if (!APP || !APP.hasPass()) return false; let d; try { d = JSON.parse(APP.cacheGet() || 'null'); } catch { } if (!d) return false;
+  if (!APP || !APP.hasPass()) return false; let d; try { d = JSON.parse(APP.cacheGet(PW) || 'null'); } catch { } if (!d) return false;
   Object.assign(S, { students: d.students, templates: d.templates, extra: d.extra, log: d.log, surveys: d.surveys, responses: d.responses, files: d.files, ext: true, sv: true, v3: true, v4: true, offline: true });
   ['extWarn', 'svWarn', 'logWarn'].forEach(i => $(i).hidden = true);
   $('appErr').hidden = false; $('appErr').textContent = `لا يوجد إنترنت. هذه بيانات ${new Date(d.at).toLocaleString('ar-SY', { dateStyle: 'medium', timeStyle: 'short' })}: تستطيع الاتصال وإرسال SMS، ولا يُحفظ أي تعديل قبل عودة الإنترنت.`;
