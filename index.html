@@ -277,6 +277,13 @@ footer .d{color:var(--gold);margin:0 10px}
 button.wam{border:0;cursor:pointer;padding:0}
 button.wa{border:0;cursor:pointer;padding:0}
 :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.drop.big{padding:30px 14px;display:grid;gap:2px;font-size:18px}
+.drop.big span{font-size:14.5px;font-weight:400}
+.fchips{display:flex;gap:5px;flex-wrap:wrap;flex:1 1 200px}
+.files small,.slim .nm small{display:block;font-size:13px;line-height:1.6;font-weight:700}
+.slim .nm small{font-weight:400}
+.okk{color:var(--ok)}
+.btn svg{width:18px;height:18px;fill:currentColor}
 .ponly{display:none}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){
@@ -288,7 +295,7 @@ button.wa{border:0;cursor:pointer;padding:0}
   .mid h1{font-size:22px;line-height:1.5;margin:0}
   .bar{margin-top:10px}
   .nav{position:fixed;bottom:0;inset-inline:0;z-index:70;background:var(--green);border-top:3px solid var(--gold);justify-content:space-around;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
-  .nav a{flex:1;flex-direction:column;gap:0;font-size:13px;padding:2px 4px;line-height:1.6;position:relative}
+  .nav a{flex:1 1 0;min-width:0;flex-direction:column;gap:0;font-size:12.5px;padding:2px;line-height:1.6;position:relative}
   .nav .dot{position:absolute;top:0;inset-inline-start:22%}
   .bar{z-index:65}
   .tools{flex:1;justify-content:space-between}
@@ -330,6 +337,7 @@ button.wa{border:0;cursor:pointer;padding:0}
     <nav class="nav" id="nav" aria-label="أقسام اللوحة">
       <a href="#home" data-t="home"><i aria-hidden="true">🏠</i>الرئيسية</a>
       <a href="#students" data-t="students"><i aria-hidden="true">👥</i>الطلاب</a>
+      <a href="#files" data-t="files"><i aria-hidden="true">📎</i>الملفات</a>
       <a href="#surveys" data-t="surveys"><i aria-hidden="true">📋</i>الاستبيانات</a>
       <a href="#send" data-t="send"><i aria-hidden="true">💬</i>المراسلة</a>
     </nav>
@@ -370,7 +378,7 @@ button.wa{border:0;cursor:pointer;padding:0}
           <details class="menu"><summary class="btn green sm">إضافة واستيراد ▾</summary><div>
             <button id="btnImport">＋ لصق قائمة أسماء</button>
             <button id="btnPdf">📄 أسماء وأرقام من PDF أو CSV</button>
-            <button id="btnFiles">📎 توزيع ملفات على الطلاب</button>
+            <button id="btnFiles">📎 رفع ملفات الطلاب</button>
             <button id="btnShared">📎 ملفات للجميع</button>
             <button id="btnCsv">⬇ تصدير القائمة CSV</button>
           </div></details>
@@ -389,8 +397,7 @@ button.wa{border:0;cursor:pointer;padding:0}
             <option value="badphone">رقم غير صالح</option>
             <option value="sent">رُوسِلوا</option>
             <option value="unsent">لم يُراسَلوا</option>
-            <option value="files">لهم ملفات</option>
-            <option value="nofiles">بلا ملفات</option>
+            <option value="files">لهم ملفات لم تُرسل</option>
           </select>
         </div>
         <div class="toolbar2">
@@ -401,6 +408,8 @@ button.wa{border:0;cursor:pointer;padding:0}
         <ul class="list" id="list"></ul>
       </section>
     </div>
+
+    <div class="view" id="v-files" hidden></div>
 
     <div class="view" id="v-surveys" hidden></div>
 
@@ -508,12 +517,12 @@ const exOf = id => S.extra[String(id)] || {};
 const phoneOf = (s, r) => r === 'parent' ? exOf(s.id).parent_phone || '' : r === 'second' ? exOf(s.id).second_phone || '' : s.phone;
 const surveyUrl = (id, s) => new URL('survey.html', location.href.split('#')[0]).href + '#/s/' + id + (s ? '/' + s.token : '');
 // يملأ النص ببيانات الطالب. رابط الاستبيان والملفات تُضاف في آخر الرسالة إن لم يوضع مكانها في النص
-function fill(tpl, s, r = 'student', { files = true, sv = S.svId } = {}) {
+function fill(tpl, s, r = 'student', { own = [], all = true, sv = S.svId } = {}) {
   let t = PLACE.reduce((t, [k, f]) => t.split(k).join(f(s, r)), String(tpl || ''));
   if (!t.trim()) return '';
   const put = (tag, v) => { t = t.includes(tag) ? t.split(tag).join(v) : v ? t.trimEnd() + '\n\n' + v : t; };
   put(SV_TAG, sv ? surveyUrl(sv, s) : '');
-  put(FILES_TAG, files ? [...ownFiles(s.id), ...shared()].map(f => `📎 ${f.name}\n${fileUrl(f)}`).join('\n') : '');
+  put(FILES_TAG, [...own, ...(all ? shared() : [])].map(f => `📎 ${f.name}\n${fileUrl(f)}`).join('\n'));
   return t.replace(/\n{3,}/g, '\n\n').trim();
 }
 const waLink = (s, text, r = 'student') => { const p = phoneInfo(phoneOf(s, r)); return p.wa ? `https://wa.me/${p.wa}?text=${encodeURIComponent(text)}` : ''; };
@@ -535,6 +544,7 @@ function toast(msg, err = false) {
 }
 function errText(e) {
   const m = (e && (e.message || e.error_description)) || String(e);
+  if (/panel_admin/i.test(m)) return 'شغّل ملف 3_update.sql في Supabase (SQL Editor) ثم اضغط «تحديث»، فتُفعَّل الملفات والحفظ التلقائي للأرقام.';
   if (/sv_admin/i.test(m)) return 'قسم الاستبيانات غير مفعّل بعد: شغّل ملف 2_surveys.sql في Supabase (SQL Editor) ثم اضغط «تحديث».';
   if (/contact_ext/i.test(m)) return 'ميزات أرقام الأهل والملفات غير مفعّلة بعد: شغّل ملف 1_database.sql في Supabase (SQL Editor) ثم حدّث الصفحة. بقية الصفحة تعمل كالمعتاد.';
   if (/row-level security|Bucket not found/i.test(m)) return 'رفض التخزين الملف. أعد تشغيل 1_database.sql في Supabase ثم حدّث الصفحة.';
@@ -577,7 +587,7 @@ async function api(action, args = {}) {
 }
 function lock(msg) {
   PW = ''; sessionStorage.removeItem(PW_KEY); S.students = []; S.templates = []; S.extra = {}; S.files = []; S.sel.clear(); S.dirty = false; S.surveys = []; S.responses = []; S.loaded = false; E = null;
-  ['list', 'qList', 'preview', 'v-home', 'v-surveys'].forEach(i => $(i).innerHTML = ''); closeModal(); showLogin(msg);
+  ['list', 'qList', 'preview', 'v-home', 'v-files', 'v-surveys'].forEach(i => $(i).innerHTML = ''); closeModal(); showLogin(msg);
 }
 // خطأ عام: إن كان سببه كلمة السر نعود إلى شاشة الدخول
 function fail(e) { if (e instanceof AuthError) lock(e.message); else toast(errText(e), true); }
@@ -638,11 +648,12 @@ async function enterApp() {
 }
 
 // ---------- تحميل البيانات ----------
-async function load(manual) {
+async function load(manual, quiet) {
   $('appErr').hidden = true;
+  const had = quiet ? new Set(S.responses.map(r => r.id + r.updated_at)) : null;
   try {
-    const d = await api('load');
-    await Promise.all([loadExt(), loadSv()]);
+    const [d] = await Promise.all([api('load'), loadExt(), loadSv()]);
+    purge().then(() => tab === 'files' && $('modal').hidden && render());
     S.students = d.students || []; S.templates = d.templates || [];
     if (!S.templates.find(t => t.id === S.tplId)) S.tplId = S.templates[0] ? S.templates[0].id : '';
     if (!S.dirty) loadTpl();
@@ -650,14 +661,16 @@ async function load(manual) {
     S.loaded = true;
     fillFilters(); route(manual);
     if (manual) toast('وصلت آخر البيانات');
+    if (had) { const n = S.responses.filter(r => !had.has(r.id + r.updated_at)); if (n.length) toast(n.length === 1 ? `وصلت إجابة ${byId(n[0].student_id)?.full_name || ''}` : `وصلت ${n.length} إجابات جديدة`); }
   } catch (e) {
     if (e instanceof AuthError) return lock(e.message);
+    if (quiet) return;
     $('appErr').hidden = false; $('appErr').textContent = errText(e);
   }
 }
 
 // ---------- التنقل بين الأقسام ----------
-const TABS = ['home', 'students', 'surveys', 'send'];
+const TABS = ['home', 'students', 'files', 'surveys', 'send'];
 let tab = 'home', sub = [];
 const go = h => { if (location.hash !== '#' + h) history.pushState(null, '', '#' + h); closeModal(); route(); };   // فوري، بلا انتظار hashchange
 let skipHash = false;
@@ -681,8 +694,13 @@ function render() {
   if (!S.loaded) return;
   const n = pending().length, a = document.querySelector('#nav [data-t=surveys]');
   a.querySelector('.dot')?.remove(); if (n) a.insertAdjacentHTML('beforeend', `<span class="dot" title="إجابات تنتظر المراجعة">${n}</span>`);
-  ({ home: renderHome, students: renderStudents, surveys: renderSurveys, send: renderSend })[tab]();
+  ({ home: renderHome, students: renderStudents, files: renderFiles, surveys: renderSurveys, send: renderSend })[tab]();
 }
+
+// تصل الإجابات الجديدة وحدها كل نصف دقيقة ما دامت اللوحة مفتوحة أمامك
+const idle = () => S.loaded && PW && !document.hidden && $('modal').hidden && !E && !document.querySelector('.menu[open]') && !document.activeElement?.matches('select,input:not([type=checkbox]),textarea');
+setInterval(() => { if (idle()) load(false, true); }, 30000);
+document.addEventListener('visibilitychange', () => { if (idle()) load(false, true); });
 
 // ---------- الرئيسية ----------
 const hasAny = s => ['student', 'parent', 'second'].some(r => phoneInfo(phoneOf(s, r)).wa);
@@ -697,7 +715,10 @@ function renderHome() {
     return;
   }
   const todo = [], pend = pending(), none = all.filter(s => !hasAny(s)), bad = all.filter(hasBad);
-  if (pend.length) todo.push([pend.length, 'إجابات فيها أرقام أو بيانات جديدة', 'راجعها ثم احفظها في خانات الطلاب', 'review', 'راجعها الآن', 'gold']);
+  if (pend.length) todo.push([pend.length, 'إجابات تحتاج إلى نظرك', 'رقم ناقص، أو يختلف عن الرقم المحفوظ', 'review', 'راجعها', 'gold']);
+  const rdy = all.filter(s => ownFiles(s.id).length), late = S.files.filter(f => f.sent_at && !f.opened_at && Date.now() - new Date(f.sent_at) > 2 * DAY);
+  if (rdy.length) todo.push([rdy.length, 'لهم ملفات لم تُرسل بعد', rdy.slice(0, 3).map(s => s.full_name).join('، '), 'go:files', 'أرسلها', 'gold']);
+  if (late.length) todo.push([late.length, 'ملفات لم يفتحها أصحابها منذ يومين', 'يتوقف الرابط بعد 7 أيام من الإرسال', 'go:files', 'اعرضها', 'ghost']);
   open.forEach(v => { const m = missing(v); if (m.length) todo.push([m.length, `لم يجيبوا عن «${v.title}»`, `أجاب ${N - m.length} من ${N}`, 'remind:' + v.id, 'ذكّرهم', 'green']); });
   if (bad.length) todo.push([bad.length, 'عندهم رقم غير صالح', bad.slice(0, 3).map(s => s.full_name).join('، '), 'st:badphone', 'اعرضهم', 'ghost']);
   if (none.length) todo.push([none.length, 'بلا أي رقم', 'لا يمكن مراسلتهم قبل إضافة رقم', 'st:nophone', 'اعرضهم', 'ghost']);
@@ -713,7 +734,7 @@ function renderHome() {
     <section class="card"><div class="chead"><h2 class="ruqaa">أعمال سريعة</h2></div><div class="cbody row">
       <a class="btn gold" href="#send">💬 رسالة جماعية</a>
       <a class="btn green" href="#surveys/new">📋 استبيان جديد</a>
-      <button class="btn ghost" data-do="files">📎 توزيع ملفات</button>
+      <a class="btn ghost" href="#files">📎 ملفات الطلاب</a>
       <button class="btn ghost" data-do="names">＋ طلاب</button>
       ${S.surveys.length ? '' : '<button class="btn ghost" data-do="migrate">نقل من المنصة القديمة</button>'}</div></section>`;
 }
@@ -723,6 +744,7 @@ document.addEventListener('click', e => {
   if (a === 'names') $('btnImport').click();
   else if (a === 'pdf') importModal();
   else if (a === 'files') $('btnFiles').click();
+  else if (a === 'go') go(v);
   else if (a === 'migrate') migrate();
   else if (a === 'review') reviewPending(v);
   else if (a === 'remind') remind(v);
@@ -738,7 +760,7 @@ function fillFilters() {
   });
 }
 const isSent = s => !!s.last_contacted_at || !!exOf(s.id).parent_at || !!exOf(s.id).second_at;
-const ST = { all: () => true, joined: s => s.joined, notjoined: s => !s.joined, sent: isSent, unsent: s => !isSent(s), files: s => ownFiles(s.id).length > 0, nofiles: s => !ownFiles(s.id).length,
+const ST = { all: () => true, joined: s => s.joined, notjoined: s => !s.joined, sent: isSent, unsent: s => !isSent(s), files: s => ownFiles(s.id).length > 0,
   noparent: s => !hasFam(s), nophone: s => !hasAny(s), badphone: hasBad };
 function visible() {
   const q = norm(F.q), qd = toLatin(F.q).replace(/\D/g, '').replace(/^0+/, '');
@@ -803,10 +825,10 @@ $('list').addEventListener('click', async ev => {
   else if (act === 'answers') answersModal(s);
   else if (act === 'edit') editStudent(s);
   else if (act === 'del') {
-    const n = S.responses.filter(r => r.student_id === s.id).length, f = ownFiles(s.id).length;
+    const n = S.responses.filter(r => r.student_id === s.id).length, f = allFiles(s.id).length;
     if (!confirm(`حذف الطالب «${s.full_name}» نهائياً${f || n ? ` مع ${[f && `ملفاته (${f})`, n && `إجاباته (${n})`].filter(Boolean).join(' و')}` : ''}؟`)) return;
     try {
-      for (const f of ownFiles(s.id)) await removeFile(f);
+      for (const f of allFiles(s.id)) await removeFile(f);
       await api('student_delete', { id: s.id });
       if (S.ext) await ext('student_clear', { student_id: String(s.id) });
     } catch (e) { render(); return fail(e); }
@@ -869,7 +891,7 @@ function queue() {
     return rolesNow().filter(r => { const w = phoneInfo(phoneOf(s, r)).wa; if (!w || seen.has(w)) return false; seen.add(w); return true; }).map(r => ({ s, r }));
   });
 }
-const msgFor = (s, r, files) => fill($('tplBody').value, s, r, { files: files !== false });
+const msgFor = (s, r) => fill($('tplBody').value, s, r);
 function renderSend() {
   const nSel = S.students.filter(s => S.sel.has(String(s.id))).length, v = svById(S.svId);
   if (S.aud === 'sel' && !nSel) S.aud = 'all';
@@ -1051,42 +1073,45 @@ $('btnImport').onclick = () => {
 };
 
 // =====================================================================
-//  الأهل والملفات والإرسال الجماعي (تحتاج ملف 1_database.sql)
+//  أرقام الأهل والملفات
 // =====================================================================
 const MAX_MB = 20;
 Object.assign(ERRS, { upload_missing: 'لم يكتمل رفع الملف. أعد المحاولة.', file_still_there: 'تعذّر حذف الملف من التخزين. أعد المحاولة.' });
-async function ext(action, args = {}) {
-  const { data, error } = await sb.rpc('contact_ext', { p_password: PW, p_action: action, p_args: args });
+async function rpcPw(fn, action, args) {
+  const { data, error } = await sb.rpc(fn, { p_password: PW, p_action: action, p_args: args });
   if (error) throw error;
-  if (!data || !data.ok) {
-    const code = data && data.error;
-    if (code === 'bad_password' || code === 'locked') throw new AuthError(ERRS[code]);
-    throw new Error(ERRS[code] || code || 'حدث خطأ غير متوقع');
-  }
+  if (!data || !data.ok) { const c = data && data.error; if (c === 'bad_password' || c === 'locked') throw new AuthError(ERRS[c]); throw new Error(ERRS[c] || c || 'حدث خطأ غير متوقع'); }
   return data.data;
 }
+const ext = (action, args = {}) => rpcPw('contact_ext', action, args);
+const panel = (action, args = {}) => rpcPw('panel_admin', action, args);
 async function loadExt() {
   try {
-    const d = await ext('load');
+    let warn = '';
+    const [d] = await Promise.all([ext('load'), S.v3 || panel('ping').then(() => S.v3 = true, e => { if (e instanceof AuthError) throw e; warn = errText(e); })]);
     S.extra = Object.fromEntries((d.extras || []).map(x => [x.student_id, x])); S.files = d.files || []; S.ext = true;
-    $('extWarn').hidden = true;
+    $('extWarn').hidden = !warn; $('extWarn').textContent = warn;
   } catch (e) {
     if (e instanceof AuthError) throw e;
     S.extra = {}; S.files = []; S.ext = false; $('extWarn').hidden = false; $('extWarn').textContent = errText(e);
   }
 }
-function needExt() { if (!S.ext) toast('شغّل ملف 1_database.sql في Supabase أولاً ثم حدّث الصفحة', true); return S.ext; }
+function needExt() { if (!S.ext) toast('أرقام الأهل غير متاحة الآن. اضغط «تحديث»', true); return S.ext; }
+function needFiles() { if (!S.ext || !S.v3) toast('شغّل ملف 3_update.sql في Supabase أولاً ثم اضغط «تحديث»', true); return S.ext && S.v3; }
 
-const ownFiles = id => S.files.filter(f => f.student_id === String(id));
+const allFiles = id => S.files.filter(f => f.student_id === String(id));
+const ownFiles = id => allFiles(id).filter(f => !f.sent_at);          // بانتظار الإرسال
 const shared = () => S.files.filter(f => f.student_id === '*');
-const fileUrl = f => `${SUPABASE_URL}/storage/v1/object/public/student-files/${f.path}`;
+const fileUrl = f => new URL('survey.html', location.href.split('#')[0]).href + '#/f/' + f.id;   // الرابط الذي يصل إلى الطالب
+const rawUrl = f => `${SUPABASE_URL}/storage/v1/object/public/student-files/${f.path}`;           // للمعاينة من اللوحة
 const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' م.ب' : Math.max(1, Math.round(n / 1024)) + ' ك.ب';
+const putFiles = l => l.forEach(n => { const i = S.files.findIndex(f => f.id === n.id); if (i >= 0) S.files[i] = n; });
 
 async function uploadOne(studentId, file) {
   if (file.size > MAX_MB * 1048576) throw new Error(`«${file.name}» أكبر من ${MAX_MB} ميغابايت`);
   if (!file.size) throw new Error(`«${file.name}» فارغ`);
   const f = await ext('file_begin', { student_id: String(studentId), name: file.name, size: file.size });
-  const { error } = await sb.storage.from('student-files').upload(f.path, file, { contentType: file.type || 'application/octet-stream', cacheControl: '3600' });
+  const { error } = await sb.storage.from('student-files').upload(f.path, file, { contentType: file.type || 'application/octet-stream', cacheControl: '60' });
   if (error) throw error;
   S.files.push(await ext('file_done', { id: f.id }));
 }
@@ -1095,11 +1120,11 @@ async function uploadMany(pairs, onStep) {             // [[معرّف الطا�
   for (const [id, file] of pairs) {
     onStep && onStep(ok + bad.length + 1, pairs.length, file.name);
     try { await uploadOne(id, file); ok++; }
-    catch (e) { if (e instanceof AuthError) { lock(e.message); return; } bad.push(`${file.name}: ${errText(e)}`); }
+    catch (e) { if (e instanceof AuthError) { lock(e.message); return; } bad.push([file, errText(e)]); }
   }
   render();
-  if (bad.length) { toast(`رُفع ${ok}، وتعذّر ${bad.length}: ${bad[0]}`, true); } else toast(ok === 1 ? 'رُفع الملف ✔' : `رُفعت ${ok} ملفات ✔`);
-  return bad;
+  if (bad.length) toast(`رُفع ${ok}، وتعذّر ${bad.length}: ${bad[0][1]}`, true); else toast(ok === 1 ? 'رُفع الملف ✔' : `رُفعت ${ok} ملفات ✔`);
+  return bad.map(b => b[0]);
 }
 async function removeFile(f) {
   await ext('file_delete_begin', { id: f.id });
@@ -1108,26 +1133,76 @@ async function removeFile(f) {
   await ext('file_delete_end', { id: f.id });
   S.files = S.files.filter(x => x.id !== f.id);
 }
+// الملفات المرسلة تُحذف وحدها: بعد يوم من فتحها، أو بعد 7 أيام من إرسالها
+const DAY = 864e5;
+const expiry = f => Math.min(f.opened_at ? +new Date(f.opened_at) + DAY : Infinity, +new Date(f.sent_at) + 7 * DAY);
+let purging = false;
+async function purge() {
+  if (purging) return; purging = true;
+  try { for (const f of S.files.filter(f => f.sent_at && f.student_id !== '*' && expiry(f) < Date.now())) await removeFile(f); } catch (e) { console.warn(e); } finally { purging = false; }
+}
 function dropZone(el, fn) {
   el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
   el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) el.classList.remove('over'); });
   el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); if (e.dataTransfer.files.length) fn([...e.dataTransfer.files]); });
 }
 
+// ---------- لمن هذا الملف؟ ----------
+// ١) الاسم الكامل في اسم الملف  ٢) الاسم داخل ملف PDF نفسه  ٣) الاسم الأول والكنية. وإن بقي شك يُسأل المستخدم
+async function whoseFile(file) {
+  const base = file.name.normalize('NFKC').replace(/\.[^.]+$/, ''), fb = flat(base), one = l => l.length === 1 ? l[0] : null;
+  const full = t => S.students.filter(s => flat(s.full_name).length > 5 && t.includes(flat(s.full_name)));
+  let s = one(full(fb)); if (s) return { s, why: 'الاسم في عنوان الملف', sure: true };
+  if (/\.pdf$/i.test(file.name) && file.size < 30 * 1048576) {
+    try { const t = await pdfText(file, 2), have = new Set(t.words); let l = S.students.filter(x => { const v = words(x.full_name); return full(t.flat).includes(x) || (v.length > 2 && v.every(y => have.has(y))); }); if (l.length > 1) l = l.filter(x => x.specialty !== 'منسق'); if (one(l)) return { s: l[0], why: 'الاسم مكتوب داخل الملف', sure: true }; if (l.length > 1) return { s: null, why: `في الملف أسماء ${l.length} طلاب، اختر صاحبه` }; } catch { /* ملف مصوّر أو محمي */ }
+  }
+  const w = words(base);
+  s = one(S.students.filter(x => { const v = words(x.full_name); return v.length > 1 && w.includes(v[0]) && w.includes(v[v.length - 1]); }));
+  return s ? { s, why: 'اسم قريب، تأكد منه' } : { s: null, why: 'لم أعرف صاحبه، اختر الطالب' };
+}
+function bulkFiles(start) {
+  if (!needFiles()) return;
+  const list = [];
+  modal('رفع ملفات الطلاب', `
+    <label class="drop" id="bkDrop"><span id="bkTxt">📎 أضف ملفات</span><input type="file" id="bkIn" multiple hidden></label>
+    <ul class="files" id="bkList"></ul>`,
+  [['رفع', 'gold', async b => {
+    const ok = list.filter(x => x.to); if (!ok.length) return toast('حدد الطالب لكل ملف أولاً', true);
+    b.disabled = true;
+    const bad = await uploadMany(ok.map(x => [x.to, x.file]), (i, n, name) => { if ($('bkTxt')) $('bkTxt').textContent = `يُرفع ${i} من ${n}: ${name}`; });
+    if (!bad || !$('bkList')) return;
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].to && !bad.includes(list[i].file)) list.splice(i, 1);
+    if (!list.length) { closeModal(); go('files'); return; }
+    b.disabled = false; $('bkTxt').textContent = '📎 أضف ملفات'; draw();
+  }], ['إلغاء', 'ghost', closeModal]], true);
+  const btn = $('modal').querySelector('.foot .gold');
+  const draw = () => {
+    if (!$('bkList')) return;
+    const opts = [...S.students].sort((a, b) => a.full_name.localeCompare(b.full_name, 'ar')).map(s => `<option value="${esc(s.id)}">${esc(s.full_name)}</option>`).join('');
+    $('bkList').innerHTML = list.map((x, i) => `<li${x.to || x.wait ? '' : ' class="need"'}><span class="grow">${esc(x.file.name)}<small class="${x.sure ? 'okk' : x.wait ? 'muted' : 'warn'}">${x.wait ? 'يبحث عن صاحبه…' : (x.sure ? '✓ ' : '⚠ ') + esc(x.why)}</small></span><select class="in-txt" data-i="${i}" aria-label="صاحب الملف"><option value="">— اختر الطالب —</option>${opts}</select><button class="icon del" data-x="${i}" title="إزالة">✕</button></li>`).join('');
+    $('bkList').querySelectorAll('select').forEach(el => { const x = list[+el.dataset.i]; el.value = x.to; el.onchange = () => { x.to = el.value; x.sure = !!x.to; x.why = x.to ? 'اخترته أنت' : 'اختر الطالب'; draw(); }; });
+    $('bkList').querySelectorAll('[data-x]').forEach(el => el.onclick = () => { list.splice(+el.dataset.x, 1); draw(); });
+    const n = list.filter(x => x.to).length; btn.textContent = n ? `رفع ${n === list.length ? '' : n + ' من '}${list.length} ملف` : 'رفع'; btn.disabled = !n || list.some(x => x.wait);
+  };
+  const add = async fs => {
+    const fresh = fs.map(file => ({ file, to: '', wait: true })); list.push(...fresh); draw();
+    for (const x of fresh) { const r = await whoseFile(x.file); Object.assign(x, { wait: false, to: r.s ? String(r.s.id) : '', why: r.why, sure: r.sure }); draw(); }
+  };
+  dropZone($('bkDrop'), add); $('bkIn').onchange = e => { add([...e.target.files]); e.target.value = ''; };
+  draw(); if (start) add(start);
+}
+$('btnFiles').onclick = () => bulkFiles();
+$('btnShared').onclick = () => filesModal('*');
+
 // نافذة ملفات طالب واحد، أو الملفات المشتركة للجميع ('*')
 function filesModal(id) {
-  if (!needExt()) return;
+  if (!needFiles()) return;
   const all = id === '*', s = all ? null : byId(id);
-  modal(all ? 'ملفات مشتركة للجميع' : 'ملفات ' + s.full_name, `
-    <p class="muted" style="margin:0 0 8px;font-size:14px">${all ? 'تُضاف روابط هذه الملفات إلى رسالة كل شخص.' : 'تُضاف روابط هذه الملفات إلى رسالة هذا الطالب وأهله فقط.'} من يملك الرابط يستطيع فتح الملف.</p>
+  modal(all ? 'ملفات للجميع' : 'ملفات ' + s.full_name, `
+    ${all ? '<p class="muted" style="margin:0 0 8px;font-size:14px">تُضاف روابطها إلى كل رسالة من قسم المراسلة، وتبقى حتى تحذفها أنت.</p>' : ''}
     <label class="drop" id="flDrop"><span id="flTxt">📎 اسحب الملفات إلى هنا أو اضغط لاختيارها (حتى ${MAX_MB} ميغابايت للملف)</span><input type="file" id="flIn" multiple hidden></label>
-    <ul class="files" id="flList"></ul>`, [['تم', 'green', closeModal]]);
-  const draw = () => {
-    const fs = all ? shared() : ownFiles(id);
-    $('flList').innerHTML = fs.map(f => `<li data-f="${esc(f.id)}"><a href="${esc(fileUrl(f))}" target="_blank" rel="noopener">${esc(f.name)}</a><span class="muted">${kb(f.size)}</span>
-      ${navigator.canShare ? '<button class="btn ghost sm" data-do="share" title="إرسال الملف نفسه مرفقاً، لا رابطه">إرسال كمرفق</button>' : ''}
-      <button class="btn danger sm" data-do="del">حذف</button></li>`).join('') || '<li class="muted">لا توجد ملفات بعد.</li>';
-  };
+    <ul class="files" id="flList"></ul>`, [...(all ? [] : [['إرسال على واتساب', 'gold', () => ownFiles(id).length ? sendFiles(s) : toast('ارفع ملفاً أولاً', true)]]), ['إغلاق', 'ghost', closeModal]]);
+  const draw = () => { $('flList').innerHTML = (all ? shared() : ownFiles(id)).map(f => `<li data-f="${esc(f.id)}"><a href="${esc(rawUrl(f))}" target="_blank" rel="noopener">${esc(f.name)}</a><span class="muted">${kb(f.size)}</span><button class="btn danger sm">حذف</button></li>`).join('') || '<li class="muted">لا توجد ملفات بانتظار الإرسال.</li>'; };
   const up = async fs => {
     const t = $('flTxt').textContent; $('flIn').disabled = true;
     await uploadMany(fs.map(f => [id, f]), (i, n, name) => { if ($('flTxt')) $('flTxt').textContent = `يُرفع ${i} من ${n}: ${name}`; });
@@ -1135,56 +1210,72 @@ function filesModal(id) {
   };
   dropZone($('flDrop'), up); $('flIn').onchange = e => e.target.files.length && up([...e.target.files]);
   $('flList').onclick = async e => {
-    const b = e.target.closest('[data-do]'); if (!b) return;
-    const f = S.files.find(x => x.id === b.closest('li').dataset.f);
-    if (b.dataset.do === 'del') {
-      if (!confirm(`حذف «${f.name}»؟ سيتوقف رابطه عند من وصله.`)) return;
-      b.disabled = true;
-      try { await removeFile(f); render(); if ($('flList')) draw(); } catch (er) { b.disabled = false; fail(er); }
-    } else {
-      try {
-        if (!b._file) { b.disabled = true; const bl = await (await fetch(fileUrl(f))).blob(); b._file = new File([bl], f.name, { type: bl.type }); b.disabled = false; }
-        const data = { files: [b._file], text: s ? msgFor(s, 'student', false) : '' };
-        if (!navigator.canShare(data)) return toast('هذا المتصفح لا يدعم إرسال هذا النوع كمرفق', true);
-        await navigator.share(data);
-      } catch (er) { b.disabled = false; if (er.name === 'NotAllowedError') { b.textContent = 'جاهز، اضغط للإرسال'; } else if (er.name !== 'AbortError') toast(errText(er), true); }
-    }
+    const b = e.target.closest('button'); if (!b) return; const f = S.files.find(x => x.id === b.closest('li').dataset.f);
+    if (!confirm(`حذف «${f.name}»؟`)) return; b.disabled = true;
+    try { await removeFile(f); render(); if ($('flList')) draw(); } catch (er) { b.disabled = false; fail(er); }
   };
   draw();
 }
 
-// رفع ملفات كثيرة دفعة واحدة وتوزيعها حسب اسم الطالب في اسم الملف
-$('btnFiles').onclick = () => {
-  if (!needExt()) return;
-  let list = [];
-  modal('توزيع ملفات على الطلاب', `
-    <p style="margin:0 0 8px;font-size:14.5px">اختر عدة ملفات معاً. إن كان اسم الملف يحوي اسم الطالب (مثل «رنيم ياسر الفقش.pdf») وُضع في خانته تلقائياً، وتستطيع تغيير ذلك قبل الرفع.</p>
-    <label class="drop" id="bkDrop"><span id="bkTxt">📎 اسحب الملفات إلى هنا أو اضغط لاختيارها</span><input type="file" id="bkIn" multiple hidden></label>
-    <ul class="files" id="bkList"></ul>`,
-  [['رفع الملفات', 'gold', async b => {
-    const go = list.filter(x => x.to); if (!go.length) return toast('حدد الطالب لكل ملف أولاً', true);
-    b.disabled = true;
-    const bad = await uploadMany(go.map(x => [x.to, x.file]), (i, n, name) => { if ($('bkTxt')) $('bkTxt').textContent = `يُرفع ${i} من ${n}: ${name}`; });
-    if (!bad || !$('bkList')) return;
-    if (!bad.length && go.length === list.length) return closeModal();
-    list = list.filter(x => !x.to || bad.some(t => t.startsWith(x.file.name + ':'))); b.disabled = false; $('bkTxt').textContent = 'بقيت هذه الملفات'; draw();
-  }], ['إلغاء', 'ghost', closeModal]]);
+// ---------- إرسال ملفات طالب واحد ----------
+const FILE_MSG = 'السلام عليكم {المخاطب}،\n\nهذا ملف خاص بالطالب {الاسم}:\n{الملفات}\n\nنرجو تحميله قريباً، فالرابط ينتهي بعد مدة قصيرة.\nمكتب الأولمبياد العلمي السوري بدرعا';
+function sendFiles(s) {
+  const fs = ownFiles(s.id), seen = new Set(), done = new Set();
+  const to = ['student', 'parent', 'second'].filter(r => { const w = phoneInfo(phoneOf(s, r)).wa; if (!w || seen.has(w)) return false; seen.add(w); return true; });
+  modal('إرسال ملفات ' + s.full_name, `<ul class="files" style="margin-top:0">${fs.map(f => `<li><a href="${esc(rawUrl(f))}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a><span class="muted">${kb(f.size)}</span></li>`).join('')}</ul>
+    <label class="f">إلى من؟</label><div class="row" id="sfTo"></div>
+    ${to.length ? '' : '<div class="notice">لا يوجد رقم لهذا الطالب بعد. أضفه من زر التعديل ✎ في قسم الطلاب.</div>'}
+    <div id="sfDone" class="notice" hidden>فُتح واتساب. بعد أن تضغط إرسال هناك ينتهي العمل: الملف خرج من القائمة، ويُحذف وحده بعد أن يفتحه المستلم.</div>
+    <details class="maps"><summary>نص الرسالة</summary><textarea class="in-txt" id="sfTxt" style="min-height:170px;margin-top:6px"></textarea></details>
+    ${navigator.canShare && matchMedia('(pointer:coarse)').matches ? '<button class="btn ghost" id="sfShare" style="margin-top:10px" disabled>إرسال الملف نفسه كمرفق…</button><div class="muted" style="font-size:13.5px">تختار المحادثة بنفسك في واتساب، ثم يُحذف الملف من المنصة فوراً.</div>' : ''}`,
+  [['إغلاق', 'ghost', closeModal]]);
+  $('sfTxt').value = localStorage.getItem('contacts.fileMsg') || FILE_MSG;
+  $('sfTxt').oninput = e => e.target.value.trim() ? localStorage.setItem('contacts.fileMsg', e.target.value) : localStorage.removeItem('contacts.fileMsg');
   const draw = () => {
-    const opts = [...S.students].sort((a, b) => a.full_name.localeCompare(b.full_name, 'ar')).map(s => `<option value="${esc(s.id)}">${esc(s.full_name)}</option>`).join('');
-    $('bkList').innerHTML = list.map((x, i) => `<li${x.to ? '' : ' class="need"'}><span class="grow">${esc(x.file.name)}</span><select class="in-txt" data-i="${i}"><option value="">— اختر الطالب —</option><option value="*">للجميع</option>${opts}</select></li>`).join('');
-    $('bkList').querySelectorAll('select').forEach(el => { const x = list[+el.dataset.i]; el.value = x.to; el.onchange = () => { x.to = el.value; draw(); }; });
+    $('sfTo').innerHTML = to.map(r => `<button class="btn ${done.has(r) ? 'ghost' : 'gold'}" data-r="${r}">${done.has(r) ? '✔ ' : WA}<span>${ROLE_LABEL[r]}</span> <span class="tel">${esc(phoneInfo(phoneOf(s, r)).show)}</span></button>`).join('');
+    $('sfTo').querySelectorAll('button').forEach(b => b.onclick = async () => {
+      const r = b.dataset.r;
+      window.open(waLink(s, fill($('sfTxt').value.trim() || FILE_MSG, s, r, { own: fs, sv: '', all: false }), r), 'waSend');
+      done.add(r); draw(); $('sfDone').hidden = false; markSent(s, r);
+      if (done.size === 1) try { putFiles(await panel('files_sent', { ids: fs.map(f => f.id) })); render(); } catch (e) { fail(e); }
+    });
   };
-  const add = fs => {
-    fs.forEach(file => {
-      const base = file.name.replace(/\.[^.]+$/, ''), fb = flat(base);
-      let c = S.students.filter(s => flat(s.full_name).length > 5 && fb.includes(flat(s.full_name)));
-      if (!c.length) { const m = matchStudent(base.replace(/[\d_\-–()]+/g, ' ')); if (m.s) c = [m.s]; }
-      list.push({ file, to: c.length === 1 ? String(c[0].id) : '' });
-    }); draw();
-  };
-  dropZone($('bkDrop'), add); $('bkIn').onchange = e => { add([...e.target.files]); e.target.value = ''; };
-};
-$('btnShared').onclick = () => filesModal('*');
+  draw();
+  if ($('sfShare')) (async () => {
+    try {
+      const files = await Promise.all(fs.map(async f => { const bl = await (await fetch(rawUrl(f))).blob(); return new File([bl], f.name, { type: bl.type }); })), b = $('sfShare');
+      if (!b) return; if (!navigator.canShare({ files })) { b.textContent = 'هذا النوع من الملفات لا يُرسل كمرفق من المتصفح'; return; }
+      b.disabled = false;
+      b.onclick = async () => {
+        try { await navigator.share({ files }); } catch (e) { if (e.name !== 'AbortError') toast(errText(e), true); return; }
+        if (!confirm('هل أُرسل الملف؟ سيُحذف الآن من المنصة.')) return;
+        try { for (const f of fs) await removeFile(f); closeModal(); render(); toast('أُرسل الملف وحُذف من المنصة ✔'); } catch (e) { render(); fail(e); }
+      };
+    } catch { if ($('sfShare')) $('sfShare').textContent = 'تعذّر تجهيز المرفق'; }
+  })();
+}
+
+// ---------- قسم الملفات ----------
+function renderFiles() {
+  const box = $('v-files');
+  if (!S.ext || !S.v3) { box.innerHTML = '<section class="card"><div class="empty">قسم الملفات يعمل بعد تشغيل 3_update.sql.</div></section>'; return; }
+  const ready = S.students.map(s => ({ s, f: ownFiles(s.id) })).filter(x => x.f.length), sent = S.files.filter(f => f.sent_at && byId(f.student_id)).sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at));
+  box.innerHTML = `<section class="card"><div class="cbody">
+      <label class="drop big" id="fzDrop"><b>📎 اسحب ملفات الطلاب إلى هنا، أو اضغط لاختيارها</b><span>يُعرف صاحب كل ملف من اسم الملف، أو من الاسم المكتوب داخل PDF</span><input type="file" id="fzIn" multiple hidden></label></div></section>
+    <section class="card"><div class="chead"><h2 class="ruqaa">بانتظار الإرسال</h2><span class="muted">${ready.length ? `(${ready.length})` : ''}</span><span class="sp"></span><button class="btn ghost sm" id="fzShared">ملفات للجميع${shared().length ? ` (${shared().length})` : ''}</button></div>
+      <ul class="list slim">${ready.map(({ s, f }) => `<li data-id="${esc(s.id)}"><span class="nm">${esc(s.full_name)}</span><span class="fchips">${f.map(x => `<button class="fchip" data-a="list">📎 ${esc(x.name)}</button>`).join('')}</span>${hasAny(s) ? `<button class="btn gold sm" data-a="send">${WA} إرسال</button>` : '<button class="btn ghost sm" data-a="num">أضف رقمه أولاً</button>'}</li>`).join('') || '<li class="empty">لا توجد ملفات بانتظار الإرسال.</li>'}</ul></section>
+    ${sent.length ? `<section class="card"><div class="chead"><h2 class="ruqaa">أُرسلت</h2><span class="muted" style="font-size:14px">تُحذف وحدها بعد يوم من فتحها، أو بعد 7 أيام</span></div>
+      <ul class="list slim">${sent.map(f => `<li data-f="${esc(f.id)}"><span class="nm">${esc(byId(f.student_id).full_name)}<small class="muted">${esc(f.name)}</small></span>${f.opened_at ? '<span class="badge">فتحه ✔</span>' : `<span class="badge off">لم يفتحه بعد</span>`}<span class="muted" style="font-size:13.5px">${esc(ago(f.sent_at))}</span><button class="btn ghost sm" data-a="back" title="إن لم تضغط إرسال في واتساب">أعده للإرسال</button><button class="btn danger sm" data-a="del">احذف الآن</button></li>`).join('')}</ul></section>` : ''}`;
+  dropZone($('fzDrop'), bulkFiles); $('fzIn').onchange = e => { const l = [...e.target.files]; if (l.length) bulkFiles(l); };
+  $('fzShared').onclick = () => filesModal('*');
+}
+$('v-files').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, li = b.closest('li'), s = li.dataset.id && byId(li.dataset.id), f = li.dataset.f && S.files.find(x => x.id === li.dataset.f);
+  if (a === 'list') return filesModal(s.id); if (a === 'send') return sendFiles(s); if (a === 'num') return editStudent(s);
+  if (a === 'del' && !confirm(f.opened_at ? `حذف «${f.name}»؟` : `«${f.name}» لم يُفتح بعد، وسيتوقف رابطه. أحذفه؟`)) return;
+  b.disabled = true;
+  try { if (a === 'back') putFiles(await panel('files_back', { ids: [f.id] })); else await removeFile(f); render(); } catch (er) { b.disabled = false; fail(er); }
+});
 
 // =====================================================================
 //  الاستبيانات (تحتاج ملف 2_surveys.sql)
@@ -1232,7 +1323,7 @@ function reviewPending(svId) {
   if (!rs.length) return toast('لا توجد إجابات تنتظر المراجعة');
   const qs = v.questions.filter(q => q.field);
   importModal({
-    title: 'مراجعة الأرقام والبيانات الجديدة', note: `من إجابات «${v.title}». صحّح ما يلزم ثم احفظ. اختر «لا يُحفظ» لتجاهل إجابة.`,
+    title: 'أرقام تحتاج إلى نظرك', note: `من إجابات «${v.title}». صحّح ما يلزم ثم احفظ. اختر «لا يُحفظ» لتجاهل إجابة.`,
     T: { head: ['اسم الطالب', ...qs.map(q => q.label)], rows: rs.map(r => [byId(r.student_id).full_name, ...qs.map(q => ansText(r.answers[q.id]))]) },
     roles: ['name', ...qs.map(q => q.field)], ids: rs.map(r => r.student_id),
     after: async () => { const ids = rs.map(r => r.id), at = new Date(Date.now() + 6e4).toISOString(); await svApi('reviewed', { ids }); rs.forEach(r => r.reviewed_at = at); },
@@ -1264,7 +1355,7 @@ function renderSurveys() {
       return `<div class="svc" data-sv="${esc(v.id)}"><div class="row"><h3 class="grow"><a href="#surveys/${esc(v.id)}">${esc(v.title)}</a></h3><span class="badge${v.active ? '' : ' off'}">${v.active ? 'مفتوح' : 'مغلق'}</span></div>
         <div class="row" style="margin:4px 0 10px"><span>أجاب <b>${n}</b> من ${N}</span><span class="prog"><i style="width:${p}%"></i></span><span class="muted">${v.questions.length} أسئلة · ${esc(day(v.created_at))}</span></div>
         <div class="row"><a class="btn green sm" href="#surveys/${esc(v.id)}">النتائج</a>
-          ${pn ? `<button class="btn gold sm" data-do="review:${esc(v.id)}">راجع ${pn} بيانات جديدة</button>` : ''}
+          ${pn ? `<button class="btn gold sm" data-do="review:${esc(v.id)}">راجع ${pn}</button>` : ''}
           ${v.active && n < N ? `<button class="btn gold sm" data-do="remind:${esc(v.id)}">💬 أرسله لمن لم يجب (${N - n})</button>` : ''}
           <a class="btn ghost sm" href="#surveys/${esc(v.id)}/edit">✎ تعديل</a>
           ${v.open_list && v.active ? '<button class="btn ghost sm" data-s="link">نسخ الرابط العام</button>' : ''}
@@ -1317,6 +1408,13 @@ function startEdit(v) {
   $('v-surveys').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { E.v.questions.push(newQ(b.dataset.add)); E.dirty = true; drawQs(); const x = $('eQs').lastElementChild; x.scrollIntoView({ block: 'center' }); x.querySelector('[data-k=label]').focus(); });
   $('eSave').onclick = saveSurvey;
 }
+// سؤال «رقم ولي الأمر» مثلاً يُربط بخانته وحده ما لم تختر أنت غير ذلك
+function guessField(q, el) {
+  if (q.manual || ['multi', 'rating'].includes(q.type)) return;
+  const g = guessRoles({ head: [q.label], rows: [[q.type === 'phone' ? '0911111111' : '']] })[0], sel = el.querySelector('[data-k=field]');
+  const f = FIELDS.some(x => x[0] && x[0] === g) && TELS.includes(g) === (q.type === 'phone') && !E.v.questions.some(o => o !== q && o.field === g) ? g : '';
+  q.field = f; if (sel) sel.value = f;
+}
 function drawQs() {
   const Q = E.v.questions;
   $('eQs').innerHTML = Q.map((q, i) => `<div class="qe" data-i="${i}"><div class="hd"><span class="num">${i + 1}</span>
@@ -1330,11 +1428,13 @@ function drawQs() {
       ${q.type === 'multi' || q.type === 'rating' ? '' : `<label class="chk">يُحفظ عند الطالب في: <select class="in-txt" data-k="field" style="width:auto">${FIELDS.filter(([k]) => !k || TELS.includes(k) === (q.type === 'phone') || q.field === k).map(([k, l]) => `<option value="${k}"${(q.field || '') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`}</div></div>`).join('');
   $('eQs').oninput = e => { const k = e.target.dataset.k, q = Q[+e.target.closest('.qe').dataset.i]; if (!k) return; E.dirty = true;
     q[k] = e.target.type === 'checkbox' ? e.target.checked : k === 'options' ? e.target.value.split('\n') : e.target.value;
-    if (k === 'type') { if (HAS_OPTS(q.type) && !q.options.length) q.options = ['خيار 1', 'خيار 2']; q.field = ''; drawQs(); }
+    if (k === 'type') { if (HAS_OPTS(q.type) && !q.options.length) q.options = ['خيار 1', 'خيار 2']; q.field = ''; q.manual = false; guessField(q, e.target.closest('.qe')); drawQs(); }
+    if (k === 'label') guessField(q, e.target.closest('.qe'));
+    if (k === 'field') q.manual = true;
     if (k === 'field' && q.field) { Q.forEach(o => { if (o !== q && o.field === q.field) o.field = ''; }); drawQs(); } };
   $('eQs').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const i = +b.closest('.qe').dataset.i, a = b.dataset.q; E.dirty = true;
     if (a === 'up') [Q[i], Q[i - 1]] = [Q[i - 1], Q[i]]; if (a === 'down') [Q[i], Q[i + 1]] = [Q[i + 1], Q[i]];
-    if (a === 'dup') Q.splice(i + 1, 0, { ...structuredClone(Q[i]), id: uid(5), field: '' });
+    if (a === 'dup') Q.splice(i + 1, 0, { ...structuredClone(Q[i]), id: uid(5), field: '', manual: true });
     if (a === 'del') { if (!confirm('حذف السؤال؟')) return; Q.splice(i, 1); } drawQs(); };
 }
 async function saveSurvey() {
@@ -1363,7 +1463,7 @@ function renderResults(v) {
   const p = st.length ? Math.round(rows.length / st.length * 100) : 0, pn = pending().filter(r => r.survey_id === v.id).length;
   box.innerHTML = `<section class="card" data-sv="${esc(v.id)}"><div class="chead"><a class="btn ghost sm noprint" href="#surveys">→ كل الاستبيانات</a><h2 class="ruqaa">${esc(v.title)}</h2><span class="sp"></span><a class="btn ghost sm noprint" href="#surveys/${esc(v.id)}/edit">✎ تعديل</a></div><div class="cbody">
     <div class="row" style="margin-bottom:12px"><b>${rows.length} من ${st.length}</b><span class="prog"><i style="width:${p}%"></i></span><b>${p}%</b><span class="ponly">${esc(day(new Date()))}${R.spec ? ' · ' + esc(R.spec) : ''}</span></div>
-    ${pn ? `<div class="notice noprint row"><span class="grow">${pn} إجابات فيها أرقام أو بيانات لم تُحفظ عند الطلاب.</span><button class="btn gold sm" data-do="review:${esc(v.id)}">راجعها</button></div>` : ''}
+    ${pn ? `<div class="notice noprint row"><span class="grow">${pn} إجابات فيها رقم ناقص أو يختلف عن المحفوظ.</span><button class="btn gold sm" data-do="review:${esc(v.id)}">راجعها</button></div>` : ''}
     <div class="tabs noprint">${[['an', 'الملخص'], ['tb', 'جدول الإجابات'], ['ms', `لم يجيبوا (${miss.length})`]].map(([k, l]) => `<button class="btn ghost sm${R.tab === k ? ' on' : ''}" data-rt="${k}">${l}</button>`).join('')}
       ${specs.length > 1 ? `<select class="in-txt" id="rSpec" style="width:auto" aria-label="الاختصاص"><option value="">كل الاختصاصات</option>${specs.map(x => `<option${x === R.spec ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>` : ''}
       <span class="sp"></span><button class="btn ghost sm" data-rt="csv">⬇ Excel (CSV)</button><button class="btn ghost sm" data-rt="print">🖨 طباعة / PDF</button></div>
@@ -1517,12 +1617,12 @@ function pagesToTable(pages) {
   return { head: H, rows };
 }
 
-async function readPdf(file) {
+async function pdfPages(file, max = Infinity) {
   const lib = await import(PDFJS + 'pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
   const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), verbosity: 0, isEvalSupported: false }).promise;
   const pages = [];
-  for (let i = 1; i <= doc.numPages; i++) {
+  for (let i = 1; i <= Math.min(doc.numPages, max); i++) {
     const pg = await doc.getPage(i), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
     pages.push({ height: vp.height, glyphs: tc.items.filter(t => t.str && t.str.trim()).map(t => {
       const [x, y] = vp.convertToViewportPoint(t.transform[4], t.transform[5]);
@@ -1530,6 +1630,10 @@ async function readPdf(file) {
     }) });
   }
   await doc.destroy();
+  return pages;
+}
+async function readPdf(file) {
+  const pages = await pdfPages(file);
   if (!pages.some(p => p.glyphs.length)) throw new Error('هذا الملف صور ممسوحة ضوئياً ولا يحوي نصاً يمكن قراءته. صدّر التقرير من منصة الاستبيانات بصيغة PDF أو CSV.');
   return pagesToTable(pages);
 }
@@ -1584,6 +1688,16 @@ function guessRoles({ head, rows }) {
     return '';
   });
   return res;
+}
+
+// نص أول صفحات PDF متصلاً، للبحث عن اسم الطالب فيه
+async function pdfText(file, max) {
+  const out = { flat: '', words: [] };
+  for (const p of await pdfPages(file, max)) {
+    const ls = []; p.glyphs.sort((a, b) => b.y - a.y).forEach(g => { const l = ls[ls.length - 1]; if (l && Math.abs(l[0].y - g.y) < Math.max(2.5, g.h * 0.3)) l.push(g); else ls.push([g]); });
+    ls.map(joinGlyphs).forEach(l => { out.flat += flat(l); out.words.push(...words(l)); });
+  }
+  return out;
 }
 
 // مطابقة اسم (أو اسم ملف) مع طلاب القائمة
