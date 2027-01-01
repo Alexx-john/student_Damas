@@ -284,6 +284,26 @@ button.wa{border:0;cursor:pointer;padding:0}
 .slim .nm small{font-weight:400}
 .okk{color:var(--ok)}
 .btn svg{width:18px;height:18px;fill:currentColor}
+.wam.tl{background:var(--green)}
+.nmb{border:0;background:none;font:inherit;color:inherit;padding:0;cursor:pointer;text-align:right}
+.nmb:hover{text-decoration:underline}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg .chip{border-style:solid;padding:5px 14px;font-size:15px}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.pnum{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);margin-top:8px}
+.pnum .grow{min-width:0}
+.pnum b{display:block;font-size:14px;color:var(--muted)}
+.pnum .tel{font-size:18px;font-weight:700;display:block;text-align:right}
+.pnum .tel.bad{color:var(--red)}
+.rb{display:grid;justify-items:center;align-content:center;gap:1px;min-width:60px;min-height:54px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--green);font-weight:700;cursor:pointer;font-size:19px;line-height:1.2}
+.rb span{font-size:12.5px;line-height:1.5}
+.rb svg{width:22px;height:22px;fill:currentColor}
+.rb.call{background:var(--green);color:#fff;border-color:var(--green)}
+.rb.wapp{background:var(--wa);color:#fff;border-color:var(--wa)}
+.lnote{white-space:pre-line;font-size:14.5px;overflow-wrap:anywhere}
+.files li .grow small{display:block;font-weight:400}
+.sw.set{display:flex;gap:10px;font-weight:700}
+.apptitle{display:none}
 .ponly{display:none}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){
@@ -303,6 +323,26 @@ button.wa{border:0;cursor:pointer;padding:0}
   .slim li,.todo li,.svc{padding-inline:12px}
   .toast{bottom:86px}
   .menu>div{position:fixed;inset-inline:12px;top:auto;bottom:86px}
+}
+/* داخل تطبيق الهاتف */
+.app header.sheet,.app footer{display:none}
+.app .apptitle{display:block;color:#fff;font-size:21px;line-height:1.5;font-weight:700}
+.app .bar{position:sticky;top:0;margin:0}
+.app .tools{flex:0 0 auto}
+.app .bar .in{justify-content:space-between}
+.app .tools .btn{padding:4px 8px;font-size:18px;min-width:42px;min-height:40px;justify-content:center}
+.app .page{padding-top:10px}
+.app body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+.app .login{margin-top:18vh}
+.app .toast{top:76px;bottom:auto}
+@media(max-width:640px){
+  .modal{align-items:end!important;padding:0!important}
+  .modal .box{width:100%!important;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;margin:0}
+  .modal .foot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line)}
+  .wam{width:38px;height:38px}
+  .wam svg{width:21px;height:21px}
+  .fam{gap:8px 14px}
+  .acts .icon{width:42px;height:42px}
 }
 @media print{
   @page{size:A4 landscape;margin:10mm}
@@ -334,6 +374,7 @@ button.wa{border:0;cursor:pointer;padding:0}
 
 <div class="bar" id="bar" hidden>
   <div class="in">
+    <b class="apptitle ruqaa">إدارة الأولمبياد</b>
     <nav class="nav" id="nav" aria-label="أقسام اللوحة">
       <a href="#home" data-t="home"><i aria-hidden="true">🏠</i>الرئيسية</a>
       <a href="#students" data-t="students"><i aria-hidden="true">👥</i>الطلاب</a>
@@ -344,6 +385,7 @@ button.wa{border:0;cursor:pointer;padding:0}
     <span class="tools">
       <button class="btn onbar" id="btnReload" title="جلب آخر الإجابات والبيانات">⟳ تحديث</button>
       <button class="btn onbar" id="btnPw" title="تغيير كلمة السر">🔑 كلمة السر</button>
+      <button class="btn onbar" id="btnSet" title="الإعدادات" hidden>⚙ الإعدادات</button>
       <button class="btn onbar" id="btnLogout" title="إخفاء البيانات وطلب كلمة السر من جديد">🔒 قفل</button>
     </span>
   </div>
@@ -359,8 +401,9 @@ button.wa{border:0;cursor:pointer;padding:0}
       <input type="text" name="username" value="contacts" autocomplete="username" hidden>
       <label class="f" for="lgPass">كلمة السر</label>
       <input class="in-txt" id="lgPass" name="password" type="password" autocomplete="current-password" required dir="ltr">
+      <label class="chk" id="lgKeepW" style="margin-top:10px" hidden><input type="checkbox" id="lgKeep" checked> افتح ببصمة الهاتف في المرات القادمة</label>
       <div id="lgErr" class="notice err" hidden></div>
-      <div class="row" style="margin-top:10px"><button class="btn gold" id="lgBtn" type="submit">دخول</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="lgBtn" type="submit">دخول</button><button class="btn green" id="lgBio" type="button" hidden>🔓 فتح بالبصمة</button></div>
     </form>
   </section>
 
@@ -368,6 +411,7 @@ button.wa{border:0;cursor:pointer;padding:0}
     <div id="appErr" class="notice err" hidden></div>
     <div id="extWarn" class="notice" hidden></div>
     <div id="svWarn" class="notice" hidden></div>
+    <div id="logWarn" class="notice" hidden></div>
 
     <div class="view" id="v-home" hidden></div>
 
@@ -380,6 +424,7 @@ button.wa{border:0;cursor:pointer;padding:0}
             <button id="btnPdf">📄 أسماء وأرقام من PDF أو CSV</button>
             <button id="btnFiles">📎 رفع ملفات الطلاب</button>
             <button id="btnShared">📎 ملفات للجميع</button>
+            <button id="btnVcf">📇 حفظ كل الأرقام في جهات الهاتف</button>
             <button id="btnCsv">⬇ تصدير القائمة CSV</button>
           </div></details>
         </div>
@@ -398,6 +443,7 @@ button.wa{border:0;cursor:pointer;padding:0}
             <option value="sent">رُوسِلوا</option>
             <option value="unsent">لم يُراسَلوا</option>
             <option value="files">لهم ملفات لم تُرسل</option>
+            <option value="custom">لهم رسالة خاصة</option>
           </select>
         </div>
         <div class="toolbar2">
@@ -505,6 +551,7 @@ function phoneInfo(raw) {
 
 const firstName = n => String(n || '').trim().split(/\s+/)[0] || '';
 const PLACE = [
+  ['{رسالة_خاصة}', s => s.custom_msg || ''],
   ['{المخاطب}', (s, r) => r !== 'student' ? (exOf(s.id).parent_name ? `${exOf(s.id).parent_name}، ولي أمر ${s.full_name}` : `ولي أمر ${s.full_name}`) : firstName(s.full_name)],
   ['{الاسم}', s => s.full_name || ''],
   ['{الاسم_الأول}', s => firstName(s.full_name)],
@@ -544,6 +591,7 @@ function toast(msg, err = false) {
 }
 function errText(e) {
   const m = (e && (e.message || e.error_description)) || String(e);
+  if (/app_admin/i.test(m)) return 'شغّل ملف 4_app.sql في Supabase (SQL Editor) ثم اضغط «تحديث»، فيعمل سجل المكالمات والمتابعات والرسائل الخاصة.';
   if (/panel_admin/i.test(m)) return 'شغّل ملف 3_update.sql في Supabase (SQL Editor) ثم اضغط «تحديث»، فتُفعَّل الملفات والحفظ التلقائي للأرقام.';
   if (/sv_admin/i.test(m)) return 'قسم الاستبيانات غير مفعّل بعد: شغّل ملف 2_surveys.sql في Supabase (SQL Editor) ثم اضغط «تحديث».';
   if (/contact_ext/i.test(m)) return 'ميزات أرقام الأهل والملفات غير مفعّلة بعد: شغّل ملف 1_database.sql في Supabase (SQL Editor) ثم حدّث الصفحة. بقية الصفحة تعمل كالمعتاد.';
@@ -560,7 +608,7 @@ let sb = null;
 const PW_KEY = 'contacts.pw';
 let PW = sessionStorage.getItem(PW_KEY) || '';
 const S = { students: [], templates: [], tplId: localStorage.getItem('contacts.tpl') || '', dirty: false, extra: {}, files: [], ext: false, sel: new Set() };
-Object.assign(S, { surveys: [], responses: [], sv: false, svId: '', aud: 'all', loaded: false });
+Object.assign(S, { log: [], surveys: [], responses: [], sv: false, svId: '', aud: 'all', loaded: false });
 const F = { q: '', gov: '', grade: '', spec: '', st: 'all' };
 const ROUND_KEY = 'contacts.round';
 let roundStart = localStorage.getItem(ROUND_KEY) || new Date().toISOString();
@@ -586,7 +634,8 @@ async function api(action, args = {}) {
   return data.data;
 }
 function lock(msg) {
-  PW = ''; sessionStorage.removeItem(PW_KEY); S.students = []; S.templates = []; S.extra = {}; S.files = []; S.sel.clear(); S.dirty = false; S.surveys = []; S.responses = []; S.loaded = false; E = null;
+  if (APP) APP.relock();
+  PW = ''; sessionStorage.removeItem(PW_KEY); S.students = []; S.templates = []; S.extra = {}; S.files = []; S.sel.clear(); S.dirty = false; S.surveys = []; S.responses = []; S.loaded = false; S.log = []; E = null;
   ['list', 'qList', 'preview', 'v-home', 'v-files', 'v-surveys'].forEach(i => $(i).innerHTML = ''); closeModal(); showLogin(msg);
 }
 // خطأ عام: إن كان سببه كلمة السر نعود إلى شاشة الدخول
@@ -608,7 +657,9 @@ async function boot() {
 function showLogin(msg) {
   $('appView').hidden = true; $('bar').hidden = true; $('loginView').hidden = false;
   $('lgErr').hidden = !msg; $('lgErr').textContent = msg || '';
-  setTimeout(() => $('lgPass').focus(), 50);
+  const bio = APP && APP.hasPass();
+  $('lgBio').hidden = !bio; $('lgKeepW').hidden = !APP || bio || !APP.canLock();
+  if (bio && !msg) APP.unlock(); else if (!bio) setTimeout(() => $('lgPass').focus(), 50);
 }
 
 $('loginForm').addEventListener('submit', async ev => {
@@ -620,12 +671,16 @@ $('loginForm').addEventListener('submit', async ev => {
   try {
     await api('check');
     sessionStorage.setItem(PW_KEY, PW); $('lgPass').value = '';
+    if (APP && !$('lgKeepW').hidden && $('lgKeep').checked) APP.savePass(PW);
     await enterApp();
-  } catch (e) { PW = ''; $('lgErr').hidden = false; $('lgErr').textContent = e instanceof AuthError ? e.message : errText(e); }
+  } catch (e) {
+    if (APP && APP.hasPass()) { if (e instanceof AuthError && e.message === ERRS.bad_password) { APP.clearPass(); showLogin(); } else if (isNet(e) && useCache()) { $('lgPass').value = ''; sessionStorage.setItem(PW_KEY, PW); await enterApp(); return; } }
+    PW = ''; $('lgErr').hidden = false; $('lgErr').textContent = e instanceof AuthError ? e.message : errText(e); }
   finally { $('lgBtn').disabled = false; $('lgBtn').textContent = 'دخول'; }
 });
 
-$('btnLogout').onclick = () => lock();
+$('btnLogout').onclick = () => lock(APP ? 'أُقفل التطبيق.' : '');
+$('lgBio').onclick = () => APP.unlock();
 $('btnReload').onclick = () => load(true);
 $('btnPw').onclick = () => {
   modal('تغيير كلمة سر الصفحة', `
@@ -637,7 +692,7 @@ $('btnPw').onclick = () => {
     if (a.length < 4) return toast(ERRS.short_password, true);
     if (a !== c) return toast('كلمتا السر غير متطابقتين', true);
     b.disabled = true;
-    try { await api('password_change', { new: a }); PW = a; sessionStorage.setItem(PW_KEY, PW); closeModal(); toast('تغيّرت كلمة السر ✔'); }
+    try { await api('password_change', { new: a }); PW = a; sessionStorage.setItem(PW_KEY, PW); if (APP && APP.hasPass()) APP.savePass(PW); closeModal(); toast('تغيّرت كلمة السر ✔'); }
     catch (e) { fail(e); } finally { b.disabled = false; }
   }], ['إلغاء', 'ghost', closeModal]]);
 };
@@ -649,22 +704,24 @@ async function enterApp() {
 
 // ---------- تحميل البيانات ----------
 async function load(manual, quiet) {
-  $('appErr').hidden = true;
+  if (!quiet) $('appErr').hidden = true;
   const had = quiet ? new Set(S.responses.map(r => r.id + r.updated_at)) : null;
   try {
-    const [d] = await Promise.all([api('load'), loadExt(), loadSv()]);
+    const [d] = await Promise.all([api('load'), loadExt(), loadSv(), loadLog()]);
+    S.offline = false; $('appErr').hidden = true;
     purge().then(() => tab === 'files' && $('modal').hidden && render());
     S.students = d.students || []; S.templates = d.templates || [];
     if (!S.templates.find(t => t.id === S.tplId)) S.tplId = S.templates[0] ? S.templates[0].id : '';
     if (!S.dirty) loadTpl();
     if (S.svId && !svById(S.svId)) S.svId = '';
     S.loaded = true;
-    fillFilters(); route(manual);
+    fillFilters(); route(manual); putCache(); takeShared();
     if (manual) toast('وصلت آخر البيانات');
     if (had) { const n = S.responses.filter(r => !had.has(r.id + r.updated_at)); if (n.length) toast(n.length === 1 ? `وصلت إجابة ${byId(n[0].student_id)?.full_name || ''}` : `وصلت ${n.length} إجابات جديدة`); }
   } catch (e) {
     if (e instanceof AuthError) return lock(e.message);
     if (quiet) return;
+    if (isNet(e) && !S.loaded && useCache()) { S.tplId = S.templates[0]?.id || ''; loadTpl(); S.loaded = true; fillFilters(); route(); return; }
     $('appErr').hidden = false; $('appErr').textContent = errText(e);
   }
 }
@@ -716,6 +773,8 @@ function renderHome() {
   }
   const todo = [], pend = pending(), none = all.filter(s => !hasAny(s)), bad = all.filter(hasBad);
   if (pend.length) todo.push([pend.length, 'إجابات تحتاج إلى نظرك', 'رقم ناقص، أو يختلف عن الرقم المحفوظ', 'review', 'راجعها', 'gold']);
+  const cus = all.filter(s => s.custom_msg && !s.custom_sent_at), due = dueNow();
+  if (cus.length) todo.push([cus.length, 'رسائل خاصة لم تُرسل', cus.slice(0, 3).map(s => s.full_name).join('، '), 'custom', 'أرسلها', 'gold']);
   const rdy = all.filter(s => ownFiles(s.id).length), late = S.files.filter(f => f.sent_at && !f.opened_at && Date.now() - new Date(f.sent_at) > 2 * DAY);
   if (rdy.length) todo.push([rdy.length, 'لهم ملفات لم تُرسل بعد', rdy.slice(0, 3).map(s => s.full_name).join('، '), 'go:files', 'أرسلها', 'gold']);
   if (late.length) todo.push([late.length, 'ملفات لم يفتحها أصحابها منذ يومين', 'يتوقف الرابط بعد 7 أيام من الإرسال', 'go:files', 'اعرضها', 'ghost']);
@@ -729,6 +788,7 @@ function renderHome() {
       <a class="stat" href="#surveys"><b>${open.length}</b><span>استبيان مفتوح</span></a>
       <a class="stat" href="#surveys"><b>${S.responses.length}</b><span>إجابة وصلت</span></a>
     </div>
+    ${due.length ? `<section class="card"><div class="chead"><h2 class="ruqaa">متابعات اليوم</h2><span class="muted">(${due.length})</span></div><ul class="todo">${due.map(l => { const s = byId(l.student_id), r = dialNo(s, l.role) ? l.role : ['parent', 'student', 'second'].find(x => dialNo(s, x)); return `<li data-fl="${l.id}"><span class="t"><button class="linkbtn" data-prof="${esc(s.id)}">${esc(s.full_name)}</button><small>${esc([l.result && `${KIND[l.kind].slice(2)}: ${l.result}`, l.note].filter(Boolean).join(' · ') || KIND[l.kind])}</small></span>${r ? `<button class="btn gold sm" data-call="${esc(s.id)}" data-role="${r}">${PHONE} ${ROLE_LABEL[r]}</button>` : ''}<button class="btn ghost sm" data-fdone="${l.id}">✔ تمّ</button></li>`; }).join('')}</ul></section>` : ''}
     <section class="card"><div class="chead"><h2 class="ruqaa">يحتاج إلى عمل</h2></div>
       ${todo.length ? `<ul class="todo">${todo.map(([n, t, d, a, l, c]) => `<li><span class="n">${n}</span><span class="t"><b>${esc(t)}</b><small>${esc(d)}</small></span><button class="btn ${c} sm" data-do="${esc(a)}">${l}</button></li>`).join('')}</ul>` : '<div class="empty">لا شيء الآن. كل الأرقام محفوظة والاستبيانات مكتملة ✔</div>'}</section>
     <section class="card"><div class="chead"><h2 class="ruqaa">أعمال سريعة</h2></div><div class="cbody row">
@@ -739,12 +799,15 @@ function renderHome() {
       ${S.surveys.length ? '' : '<button class="btn ghost" data-do="migrate">نقل من المنصة القديمة</button>'}</div></section>`;
 }
 document.addEventListener('click', e => {
+  const p = e.target.closest('[data-prof],[data-call],[data-fdone]');
+  if (p) { if (p.dataset.prof) profile(byId(p.dataset.prof)); else if (p.dataset.call) callTo(byId(p.dataset.call), p.dataset.role); else followDone(p.dataset.fdone); return; }
   const b = e.target.closest('[data-do]'); if (!b || b.closest('#modal')) return;
   const [a, v] = b.dataset.do.split(':');
   if (a === 'names') $('btnImport').click();
   else if (a === 'pdf') importModal();
   else if (a === 'files') $('btnFiles').click();
   else if (a === 'go') go(v);
+  else if (a === 'custom') sendCustom();
   else if (a === 'migrate') migrate();
   else if (a === 'review') reviewPending(v);
   else if (a === 'remind') remind(v);
@@ -760,7 +823,7 @@ function fillFilters() {
   });
 }
 const isSent = s => !!s.last_contacted_at || !!exOf(s.id).parent_at || !!exOf(s.id).second_at;
-const ST = { all: () => true, joined: s => s.joined, notjoined: s => !s.joined, sent: isSent, unsent: s => !isSent(s), files: s => ownFiles(s.id).length > 0,
+const ST = { all: () => true, joined: s => s.joined, notjoined: s => !s.joined, sent: isSent, unsent: s => !isSent(s), files: s => ownFiles(s.id).length > 0, custom: s => !!s.custom_msg,
   noparent: s => !hasFam(s), nophone: s => !hasAny(s), badphone: hasBad };
 function visible() {
   const q = norm(F.q), qd = toLatin(F.q).replace(/\D/g, '').replace(/^0+/, '');
@@ -772,6 +835,7 @@ $('fQ').addEventListener('input', e => { F.q = e.target.value; render(); });
 [['fSpec', 'spec'], ['fGov', 'gov'], ['fGrade', 'grade'], ['fSt', 'st']].forEach(([id, k]) => $(id).onchange = e => { F[k] = e.target.value; render(); });
 const sentAt = (s, r = 'student') => r === 'parent' ? exOf(s.id).parent_at : r === 'second' ? exOf(s.id).second_at : s.last_contacted_at;
 const inRound = (s, r) => !!sentAt(s, r) && new Date(sentAt(s, r)) >= new Date(roundStart);
+const PHONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
 const WA = '<svg viewBox="0 0 32 32" aria-hidden="true"><use href="#waIcon"/></svg>';
 
 function renderStudents() {
@@ -789,6 +853,7 @@ function renderStudents() {
       const raw = phoneOf(s, r); if (!raw) return '';
       const p = phoneInfo(raw);
       return `<span>${esc(label)} ${p.ok ? `<a class="phone" href="tel:${esc(p.store)}">${esc(p.show)}</a>` : `<span class="phone bad" title="رقم غير صالح">${esc(p.show)} ⚠</span>`}
+        <button class="wam tl" data-act="call" data-role="${r}" title="اتصال هاتفي" aria-label="اتصال ${ROLE_LABEL[r]}: ${esc(s.full_name)}">${PHONE}</button>
         ${p.wa ? `<button class="wam" data-act="wa" data-role="${r}" title="مراسلة ${ROLE_LABEL[r]}" aria-label="واتساب ${ROLE_LABEL[r]}: ${esc(s.full_name)}">${WA}</button>` : ''}
         ${sentAt(s, r) ? `<span class="last sent">✓ ${esc(ago(sentAt(s, r)))}</span>` : ''}</span>`;
     };
@@ -797,9 +862,9 @@ function renderStudents() {
     return `<li class="st${s.joined ? ' joined' : ''}" data-id="${esc(s.id)}">
       <div class="idxw"><span class="idx">${i + 1}</span><input type="checkbox" class="pick" data-act="pick"${S.sel.has(String(s.id)) ? ' checked' : ''} aria-label="تحديد ${esc(s.full_name)}"></div>
       <div>
-        <div class="name">${esc(s.full_name)}${s.joined ? '<span class="jbadge">✔ انضمّ</span>' : ''}</div>
+        <div class="name"><button class="nmb" data-act="profile" title="بطاقة الطالب">${esc(s.full_name)}</button>${s.joined ? '<span class="jbadge">✔ انضمّ</span>' : ''}</div>
         <div class="meta">${[s.specialty, s.grade, s.governorate].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('')}
-          ${open.length ? (no.length ? `<button type="button" class="tag g" data-act="answers" title="${esc(no.map(o => o.title).join('، '))}">لم يجب عن ${no.length === 1 ? 'استبيان' : no.length + ' استبيانات'}</button>` : '<span class="badge">أجاب ✔</span>') : ''}</div>
+          ${open.length ? (no.length ? `<button type="button" class="tag g" data-act="answers" title="${esc(no.map(o => o.title).join('، '))}">لم يجب عن ${no.length === 1 ? 'استبيان' : no.length + ' استبيانات'}</button>` : '<span class="badge">أجاب ✔</span>') : ''}${s.custom_msg ? `<button type="button" class="tag g" data-act="profile">✉ رسالة خاصة${s.custom_sent_at ? ' ✔' : ''}</button>` : ''}</div>
         <div class="fam">${nums || '<span class="last">بلا رقم بعد</span>'}</div>
         ${ownFiles(s.id).length ? `<div class="meta">${ownFiles(s.id).map(f => `<button type="button" class="fchip" data-act="files" title="${esc(f.name)}">📎 ${esc(f.name)}</button>`).join('')}</div>` : ''}
         ${s.notes ? `<div class="note">📝 ${esc(s.notes)}</div>` : ''}
@@ -821,6 +886,8 @@ $('list').addEventListener('click', async ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const s = byId(el.closest('.st').dataset.id), act = el.dataset.act; if (!s) return;
   if (act === 'wa') compose(s, el.dataset.role);
+  else if (act === 'call') callTo(s, el.dataset.role);
+  else if (act === 'profile') profile(s);
   else if (act === 'files') filesModal(s.id);
   else if (act === 'answers') answersModal(s);
   else if (act === 'edit') editStudent(s);
@@ -855,22 +922,23 @@ $('list').addEventListener('drop', e => {
   if (e.dataTransfer.files.length && needExt()) { toast('يُرفع…'); uploadMany([...e.dataTransfer.files].map(f => [li.dataset.id, f])); }
 });
 
-async function markSent(s, role = 'student') {
+async function markSent(s, role = 'student', text = '') {
+  addLog(s, 'wa', role, { note: text.length > 160 ? text.slice(0, 160) + '…' : text });
   const isS = role === 'student', x = isS ? s : (S.extra[s.id] ||= {}), k = isS ? 'last_contacted_at' : role + '_at', old = x[k];
   x[k] = new Date().toISOString(); render();
   try { if (isS) patchLocal(s.id, await api('student_sent', { id: s.id })); else S.extra[s.id] = await ext('sent', { student_id: String(s.id), role }); }
   catch (e) { x[k] = old; render(); if (e instanceof AuthError) return lock(e.message); toast('فُتح واتساب، لكن لم يُسجَّل الإرسال: ' + errText(e), true); }
 }
 // رسالة لشخص واحد: تختار نصاً محفوظاً أو تكتب غيره قبل فتح واتساب
-function compose(s, role) {
-  modal(`رسالة إلى ${role === 'student' ? s.full_name : 'أهل ' + s.full_name}`, `
-    <label class="f" for="cTpl">ابدأ من نص محفوظ</label><select class="in-txt" id="cTpl"><option value="">— رسالة فارغة —</option>${S.templates.map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')}</select>
+function compose(s, role, sms) {
+  modal(`${sms ? 'رسالة قصيرة' : 'رسالة'} إلى ${role === 'student' ? s.full_name : 'أهل ' + s.full_name}`, `
+    <label class="f" for="cTpl">ابدأ من نص محفوظ</label><select class="in-txt" id="cTpl"><option value="">— رسالة فارغة —</option>${s.custom_msg ? '<option value="*">★ رسالته الخاصة</option>' : ''}${S.templates.map(t => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')}</select>
     <label class="f" for="cTxt">الرسالة</label><textarea class="in-txt" id="cTxt" style="min-height:210px"></textarea>`,
-  [['فتح واتساب', 'gold', () => { const t = $('cTxt').value.trim(); window.open(waLink(s, t, role), 'waSend'); closeModal(); markSent(s, role); }], ['نسخ', 'ghost', () => copy($('cTxt').value)], ['إلغاء', 'ghost', closeModal]]);
-  const set = () => { const t = S.templates.find(x => x.id === $('cTpl').value); $('cTxt').value = t ? fill(t.body, s, role) : ''; };
-  $('cTpl').value = S.tplId; set(); $('cTpl').onchange = set;
+  [[sms ? 'فتح الرسائل' : 'فتح واتساب', 'gold', () => { const t = $('cTxt').value.trim(), cus = $('cTpl').value === '*'; if (sms) { openSms(dialNo(s, role), t); addLog(s, 'sms', role, { note: t.slice(0, 160) }); } else { openWa(s, role, t); markSent(s, role, t); } if (cus) customSent(s); closeModal(); }], ['نسخ', 'ghost', () => copy($('cTxt').value)], ['إلغاء', 'ghost', closeModal]]);
+  const set = () => { const t = S.templates.find(x => x.id === $('cTpl').value); $('cTxt').value = $('cTpl').value === '*' ? fill(s.custom_msg, s, role, { all: false, sv: '' }) : t ? fill(t.body, s, role) : ''; };
+  $('cTpl').value = s.custom_msg && !s.custom_sent_at ? '*' : S.tplId; set(); $('cTpl').onchange = set;
 }
-async function copy(t, msg = 'تم النسخ ✔') { try { await navigator.clipboard.writeText(t); toast(msg); } catch { modal('انسخ النص', `<textarea class="in-txt" readonly style="min-height:160px">${esc(t)}</textarea>`, [['إغلاق', 'ghost', closeModal]]); } }
+async function copy(t, msg = 'تم النسخ ✔') { if (APP) { APP.copy(t); return toast(msg); } try { await navigator.clipboard.writeText(t); toast(msg); } catch { modal('انسخ النص', `<textarea class="in-txt" readonly style="min-height:160px">${esc(t)}</textarea>`, [['إغلاق', 'ghost', closeModal]]); } }
 
 // ---------- قسم المراسلة ----------
 const ROLE_LABEL = { student: 'الطالب', parent: 'ولي الأمر', second: 'الأهل (رقم ثانٍ)' };
@@ -897,7 +965,7 @@ function renderSend() {
   if (S.aud === 'sel' && !nSel) S.aud = 'all';
   const specs = [...new Set(S.students.map(s => s.specialty).filter(Boolean))];
   const opts = [['all', `كل الطلاب (${S.students.length})`], nSel && ['sel', `المحددون (${nSel})`], v && ['noans', `من لم يجب عن الاستبيان (${missing(v).length})`], v && ['ans', `من أجاب عن الاستبيان (${S.students.length - missing(v).length})`],
-    ...specs.map(x => ['sp:' + x, `${x} (${S.students.filter(s => s.specialty === x).length})`]), ['notjoined', 'لم ينضمّوا'], ['unsent', 'لم يُراسَلوا من قبل']].filter(Boolean);
+    ...specs.map(x => ['sp:' + x, `${x} (${S.students.filter(s => s.specialty === x).length})`]), S.students.some(s => s.custom_msg) && ['custom', `لهم رسالة خاصة (${S.students.filter(s => s.custom_msg).length})`], ['notjoined', 'لم ينضمّوا'], ['unsent', 'لم يُراسَلوا من قبل']].filter(Boolean);
   if (!opts.some(o => o[0] === S.aud)) S.aud = 'all';
   $('aud').innerHTML = opts.map(([k, l]) => `<option value="${esc(k)}"${k === S.aud ? ' selected' : ''}>${esc(l)}</option>`).join('');
   $('sendSv').innerHTML = '<option value="">— بلا استبيان —</option>' + S.surveys.filter(x => x.active || x.id === S.svId).map(x => `<option value="${esc(x.id)}"${x.id === S.svId ? ' selected' : ''}>${esc(x.title)}</option>`).join('');
@@ -920,12 +988,13 @@ $('btnGroup').onclick = () => {
   const text = $('tplBody').value;
   if (!text.trim()) return toast('اكتب نص الرسالة أولاً', true);
   if (text.includes(SV_TAG) && !S.svId) { $('sendSv').focus(); return toast('النص فيه رابط استبيان: اختر الاستبيان أولاً', true); }
-  let q = queue(); const skipped = new Set(), key = x => x.s.id + '|' + x.r;
+  let q = queue().filter(x => msgFor(x.s, x.r)); if (!q.length) return toast('الرسالة فارغة عند كل هؤلاء الطلاب', true);
+  const skipped = new Set(), key = x => x.s.id + '|' + x.r;
   if (q.every(x => inRound(x.s, x.r))) { if (!confirm('راسلت كل هؤلاء في هذه الجولة. أبدأ إرسالاً جديداً لهم؟')) return; newRound(); render(); }
   modal('الإرسال', '<div id="gsBody"></div>', [['فتح واتساب', 'gold', next], ['تخطّي', 'ghost', () => { const c = cur(); if (c) { skipped.add(key(c)); draw(); } }], ['إغلاق', 'ghost', closeModal]]);
   const [bGo, bSkip] = $('modal').querySelectorAll('.foot .btn');
   const cur = () => q.find(x => !inRound(x.s, x.r) && !skipped.has(key(x)));
-  function next() { const c = cur(); if (!c) return; window.open(waLink(c.s, msgFor(c.s, c.r), c.r), 'waSend'); markSent(c.s, c.r); draw(); }
+  function next() { const c = cur(); if (!c) return; const t = msgFor(c.s, c.r); openWa(c.s, c.r, t); markSent(c.s, c.r, t); if (text.includes('{رسالة_خاصة}')) customSent(c.s); draw(); }
   function draw() {
     if (!$('gsBody')) return;
     const done = q.filter(x => inRound(x.s, x.r)).length, c = cur();
@@ -939,6 +1008,8 @@ $('btnGroup').onclick = () => {
   draw();
 };
 
+// يرسل لكل طالب رسالته الخاصة
+function sendCustom() { if (!dirtyOk()) return; draftTpl('الرسائل الخاصة', '{رسالة_خاصة}'); S.aud = 'custom'; S.svId = ''; newRound(); go('send'); }
 // نصوص الرسائل
 [...PLACE.map(p => p[0]), SV_TAG, FILES_TAG].forEach(k => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = k;
@@ -979,13 +1050,176 @@ $('tplDel').onclick = async () => {
   S.templates = S.templates.filter(x => x.id !== t.id); S.tplId = S.templates[0] ? S.templates[0].id : ''; loadTpl(); render(); toast('حُذف النص');
 };
 
+// =====================================================================
+//  التواصل: اتصال هاتفي، رسائل قصيرة، رسالة خاصة، سجل ومتابعات (تحتاج 4_app.sql)
+//  OlyApp موجود داخل تطبيق الهاتف فقط، وما عداه يعمل في المتصفح أيضاً
+// =====================================================================
+const APP = window.OlyApp || null;
+if (APP) document.documentElement.classList.add('app');
+const KIND = { call: '📞 مكالمة', wa: '💬 واتساب', sms: '✉ رسالة قصيرة', note: '📝 ملاحظة' };
+const RESULTS = ['ردّ', 'لم يردّ', 'مشغول', 'مغلق', 'رقم خاطئ'];
+const appApi = (action, args = {}) => rpcPw('app_admin', action, args);
+async function loadLog() {
+  try { S.log = await appApi('load'); S.v4 = true; $('logWarn').hidden = true; }
+  catch (e) { if (e instanceof AuthError) throw e; if (isNet(e)) throw e; S.log = []; S.v4 = false; $('logWarn').hidden = false; $('logWarn').textContent = errText(e); }
+}
+function needLog() { if (!S.v4) toast('شغّل ملف 4_app.sql في Supabase أولاً ثم اضغط «تحديث»', true); return S.v4; }
+const isNet = e => /failed to fetch|networkerror|load failed|err_internet|timeout/i.test(String(e && e.message || e));
+const logOf = id => S.log.filter(l => l.student_id === id);
+const today = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dueNow = () => S.log.filter(l => l.follow_on && !l.done && l.follow_on <= today() && byId(l.student_id)).sort((a, b) => a.follow_on.localeCompare(b.follow_on));
+const whom = (s, r) => r === 'student' ? s.full_name : `${exOf(s.id).parent_name || 'أهل'} ${exOf(s.id).parent_name ? `(${ROLE_LABEL[r]})` : s.full_name}`;
+async function addLog(s, kind, role, more = {}) {
+  if (!S.v4) return;
+  try { S.log.unshift(await appApi('log_add', { student_id: s.id, kind, role, ...more })); render(); } catch (e) { if (e instanceof AuthError) return lock(e.message); toast('لم يُسجَّل في السجل: ' + errText(e), true); }
+}
+
+// ---------- فتح التطبيقات ----------
+const dialNo = (s, r) => phoneInfo(phoneOf(s, r)).store;
+function openWa(s, role, text) { if (APP) APP.whatsapp(phoneInfo(phoneOf(s, role)).wa, text); else window.open(waLink(s, text, role), 'waSend'); }
+function openTel(n) { if (APP) APP.dial(n); else location.href = 'tel:' + n; }
+function openSms(n, text) { if (APP) APP.sms(n, text); else location.href = `sms:${n}?body=${encodeURIComponent(text)}`; }
+
+// يفتح لوحة الاتصال والرقم مكتوب فيها، وحين تعود تجد نافذة تسجيل النتيجة
+function callTo(s, role) {
+  const n = dialNo(s, role); if (!n) return toast('لا يوجد رقم', true);
+  openTel(n);
+  if (S.v4) callResult(s, role, n);
+}
+function followPick() {
+  return `<label class="f">تذكيري بالمتابعة</label><div class="seg" id="fwQ">${[['', 'لا'], [today(1), 'غداً'], [today(3), 'بعد 3 أيام'], [today(7), 'بعد أسبوع']].map(([v, l], i) => `<button type="button" class="chip${i ? '' : ' on'}" data-v="${v}">${l}</button>`).join('')}<input type="date" class="in-txt" id="fwD" min="${today()}" aria-label="تاريخ آخر" style="width:auto"></div>`;
+}
+function followBind() { $('fwQ').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; $('fwQ').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); $('fwD').value = b.dataset.v; }; $('fwD').onchange = () => $('fwQ').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.v === $('fwD').value)); }
+function callResult(s, role, n) {
+  let res = '';
+  modal('مكالمة مع ' + whom(s, role), `<div class="row"><span class="tel" style="font-size:20px;font-weight:700">${esc(phoneInfo(n).show)}</span><button class="btn ghost sm" id="crAgain">📞 اتصل ثانية</button></div>
+    <label class="f">كيف كانت المكالمة؟</label><div class="seg" id="crR">${RESULTS.map(r => `<button type="button" class="chip">${r}</button>`).join('')}</div>
+    <label class="f" for="crN">ملاحظة (اختياري)</label><textarea class="in-txt" id="crN" style="min-height:70px"></textarea>${followPick()}`,
+  [['حفظ في السجل', 'gold', async b => {
+    if (!res && !$('crN').value.trim()) return toast('اختر نتيجة المكالمة', true);
+    b.disabled = true; await addLog(s, 'call', role, { result: res, note: $('crN').value.trim(), follow_on: $('fwD').value }); closeModal(); toast('حُفظت المكالمة ✔');
+  }], ['لم أتصل', 'ghost', closeModal]]);
+  $('crAgain').onclick = () => openTel(n); followBind();
+  $('crR').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; res = b.textContent; $('crR').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); if (res === 'لم يردّ' && !$('fwD').value) $('fwQ').querySelector(`[data-v="${today(1)}"]`).click(); };
+}
+function noteAdd(s) {
+  if (!needLog()) return;
+  modal('ملاحظة عن ' + s.full_name, `<textarea class="in-txt" id="ntT" style="min-height:110px" aria-label="الملاحظة"></textarea>${followPick()}`, [['حفظ', 'gold', async b => { const t = $('ntT').value.trim(); if (!t) return toast('اكتب الملاحظة', true); b.disabled = true; await addLog(s, 'note', 'student', { note: t, follow_on: $('fwD').value }); profile(s); }], ['رجوع', 'ghost', () => profile(s)]]);
+  followBind();
+}
+
+// ---------- بطاقة الطالب ----------
+function logHtml(l) {
+  return `<li data-l="${l.id}"><div class="grow"><b>${KIND[l.kind]}</b>${l.kind === 'note' ? '' : ` <span class="muted">${ROLE_LABEL[l.role] || ''}</span>`}${l.result ? ` <span class="badge${l.result === 'ردّ' ? '' : ' off'}">${esc(l.result)}</span>` : ''}
+    <small class="muted">${esc(new Date(l.created_at).toLocaleString('ar-SY', { dateStyle: 'medium', timeStyle: 'short' }))}</small>${l.note ? `<div class="lnote">${esc(l.note)}</div>` : ''}
+    ${l.follow_on ? `<label class="chk" style="font-size:14px"><input type="checkbox" data-done${l.done ? ' checked' : ''}> متابعة ${esc(day(l.follow_on + 'T12:00'))}${l.done ? ' (تمّت)' : ''}</label>` : ''}</div><button class="icon del" data-ld title="حذف من السجل" aria-label="حذف من السجل">✕</button></li>`;
+}
+function profile(s) {
+  const nums = ['student', 'parent', 'second'].filter(r => phoneOf(s, r)), logs = logOf(s.id), x = exOf(s.id);
+  modal(s.full_name, `<div class="meta">${[s.specialty, s.grade, s.governorate].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('')}${s.joined ? '<span class="badge">✔ انضمّ</span>' : ''}</div>
+    ${nums.map(r => { const p = phoneInfo(phoneOf(s, r)); return `<div class="pnum" data-r="${r}"><div class="grow"><b>${ROLE_LABEL[r]}${r !== 'student' && x.parent_name ? ` · ${esc(x.parent_name)}` : ''}</b><span class="tel${p.ok ? '' : ' bad'}">${esc(p.show)}${p.ok ? '' : ' ⚠'}</span></div>
+      <button class="rb call" data-p="call" aria-label="اتصال ${ROLE_LABEL[r]}">${PHONE}<span>اتصال</span></button>${p.wa ? `<button class="rb wapp" data-p="wa" aria-label="واتساب ${ROLE_LABEL[r]}">${WA}<span>واتساب</span></button>` : ''}<button class="rb" data-p="sms" aria-label="رسالة قصيرة ${ROLE_LABEL[r]}">✉<span>SMS</span></button></div>`; }).join('') || '<div class="notice">لا يوجد رقم بعد.</div>'}
+    <div class="qa"><div class="row"><h3 class="grow">رسالة خاصة بهذا الطالب</h3><span id="cmS"></span></div>
+      <textarea class="in-txt" id="cmT" style="min-height:90px" placeholder="مثال: أحسنت في اختبار الفيزياء يا {الاسم_الأول}، وننتظرك يوم السبت.">${esc(s.custom_msg || '')}</textarea>
+      <div class="row" style="margin-top:6px"><button class="btn green sm" id="cmSave">حفظ</button>${nums.filter(r => phoneInfo(phoneOf(s, r)).wa).map(r => `<button class="btn gold sm" data-cm="${r}">${WA} أرسلها إلى ${ROLE_LABEL[r]}</button>`).join('')}</div></div>
+    ${s.notes ? `<div class="note">📝 ${esc(s.notes)}</div>` : ''}
+    <div class="qa"><div class="row"><h3 class="grow">سجل التواصل</h3><button class="btn ghost sm" data-p2="note">＋ ملاحظة أو متابعة</button></div><ul class="files" id="lgL">${logs.slice(0, 30).map(logHtml).join('') || '<li class="muted">لا شيء بعد. المكالمات والرسائل تُسجَّل هنا تلقائياً.</li>'}</ul></div>`,
+  [['✎ تعديل', 'ghost', () => editStudent(s)], ['📋 إجاباته', 'ghost', () => answersModal(s)], ['📎 ملفاته', 'ghost', () => filesModal(s.id)], ['📇 حفظ بالهاتف', 'ghost', () => saveContacts([s])], ['إغلاق', 'ghost', closeModal]], true);
+  const st = () => { $('cmS').innerHTML = !s.custom_msg ? '' : s.custom_sent_at ? `<span class="badge">أُرسلت ${esc(ago(s.custom_sent_at))}</span>` : '<span class="badge off">لم تُرسل بعد</span>'; };
+  const save = async () => { const t = $('cmT').value.trim(); if (t === (s.custom_msg || '')) return true; if (!needLog()) return false; try { patchLocal(s.id, await appApi('msg_save', { student_id: s.id, text: t })); render(); if ($('cmS')) st(); return true; } catch (e) { fail(e); return false; } };
+  st();
+  $('cmSave').onclick = async () => { if (await save()) toast(s.custom_msg ? 'حُفظت الرسالة الخاصة ✔' : 'لا رسالة خاصة الآن'); };
+  $('modal').querySelectorAll('[data-cm]').forEach(b => b.onclick = async () => {
+    const t = $('cmT').value.trim(), r = b.dataset.cm; if (!t) { $('cmT').focus(); return toast('اكتب الرسالة أولاً', true); }
+    const msg = fill(t, s, r, { all: false, sv: '' }); openWa(s, r, msg);
+    if (await save()) { markSent(s, r, msg); customSent(s).then(() => $('cmS') && st()); }
+  });
+  $('modal').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const r = b.closest('.pnum').dataset.r, a = b.dataset.p; if (a === 'call') callTo(s, r); else compose(s, r, a === 'sms'); });
+  $('modal').querySelector('[data-p2]').onclick = () => noteAdd(s);
+  $('lgL').onclick = async e => { const li = e.target.closest('[data-l]'); if (!li || !e.target.closest('[data-ld]') || !confirm('حذف هذا من السجل؟')) return; try { await appApi('log_delete', { id: +li.dataset.l }); S.log = S.log.filter(l => String(l.id) !== li.dataset.l); li.remove(); render(); } catch (er) { fail(er); } };
+  $('lgL').onchange = e => { if (e.target.matches('[data-done]')) followDone(e.target.closest('[data-l]').dataset.l, e.target.checked); };
+}
+async function customSent(s) { if (!s.custom_msg || !S.v4) return; try { patchLocal(s.id, await appApi('msg_sent', { student_id: s.id })); render(); } catch (e) { fail(e); } }
+async function followDone(id, done = true) { const l = S.log.find(x => String(x.id) === String(id)); try { Object.assign(l, await appApi('log_done', { id: +id, done })); render(); if (done) toast('تمّت المتابعة ✔'); } catch (e) { fail(e); } }
+
+// ---------- جهات اتصال الهاتف ----------
+function saveContacts(list) {
+  const e = t => String(t).replace(/([\\,;])/g, '\\$1'), out = []; const seen = new Set();
+  list.forEach(s => ['student', 'parent', 'second'].forEach(r => {
+    const p = phoneInfo(phoneOf(s, r)); if (!p.wa || seen.has(p.wa + s.id)) return; seen.add(p.wa + s.id);
+    const name = r === 'student' ? `${s.full_name} (أولمبياد)` : `${r === 'second' ? 'أهل' : 'ولي أمر'} ${s.full_name} (أولمبياد)`;
+    out.push(['BEGIN:VCARD', 'VERSION:3.0', `N;CHARSET=UTF-8:;${e(name)};;;`, `FN;CHARSET=UTF-8:${e(name)}`, `TEL;TYPE=CELL:+${p.wa}`, `NOTE;CHARSET=UTF-8:${e(['أولمبياد درعا', s.specialty].filter(Boolean).join(' - '))}`, 'END:VCARD'].join('\r\n'));
+  }));
+  if (!out.length) return toast('لا توجد أرقام صالحة', true);
+  download(list.length === 1 ? list[0].full_name + '.vcf' : 'أرقام الأولمبياد.vcf', 'text/x-vcard', out.join('\r\n') + '\r\n');
+  if (!APP) toast(`نُزّل ملف فيه ${out.length} رقماً. افتحه من الهاتف لحفظها.`);
+}
+function download(name, mime, text) {
+  const bytes = new TextEncoder().encode(text);
+  if (APP) { let b = ''; for (let i = 0; i < bytes.length; i += 8192) b += String.fromCharCode(...bytes.subarray(i, i + 8192)); return APP.saveFile(name, mime, btoa(b)); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: mime + ';charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const printPage = () => APP ? APP.print(document.title) : print();
+
+// ---------- خاص بتطبيق الهاتف ----------
+const appOn = {};                                                // أحداث تصل من التطبيق
+window.onApp = ev => { try { (appOn[ev.type] || (() => { }))(ev); } catch (e) { console.error(e); } };
+// زر الرجوع في الهاتف: يغلق النافذة، ثم يعود إلى القسم السابق، ثم يخرج
+window.appBack = () => {
+  if (!$('modal').hidden) { closeModal(); return true; }
+  const m = document.querySelector('.menu[open]'); if (m) { m.open = false; return true; }
+  if (!S.loaded) return false;
+  if (sub.length) { route2('surveys'); return true; }
+  if (tab !== 'home') { go('home'); return true; }
+  return false;
+};
+const route2 = h => { location.hash = h; };                      // يمر على تنبيه «لم تحفظ»
+appOn.toast = e => toast(e.msg, e.err);
+appOn.pass = async e => { $('lgPass').value = e.value; $('loginForm').requestSubmit(); };
+appOn.shared = () => takeShared();
+// ملفات شاركتها مع التطبيق من مدير الملفات أو واتساب
+async function takeShared() {
+  if (!APP || !S.loaded) return;
+  const l = JSON.parse(APP.takeShared() || '[]'); if (!l.length) return;
+  try { bulkFiles(await Promise.all(l.map(async f => new File([await (await fetch(f.url)).blob()], f.name, { type: f.mime })))); } catch (e) { toast('تعذّرت قراءة الملف المُشارَك', true); }
+}
+function settings() {
+  const sec = APP.canLock(), has = APP.hasPass();
+  modal('الإعدادات', `<label class="sw set"><input type="checkbox" id="stL"${has ? ' checked' : ''}${sec ? '' : ' disabled'}><span class="k"></span><span class="t">الفتح ببصمة الهاتف أو رمزه</span></label>
+    <p class="muted" style="font-size:14px;margin:2px 0 12px">${sec ? 'تُحفظ كلمة السر مشفّرة على هذا الهاتف فقط، وتُحفظ نسخة مشفّرة من الأرقام لتتصل بالطلاب بلا إنترنت.' : 'ضع أولاً قفلاً لشاشة هاتفك (بصمة أو رمزاً).'}</p>
+    <div class="row">${APP.waCount() > 1 ? '<button class="btn ghost" id="stW">اختيار واتساب أو واتساب للأعمال</button>' : ''}<button class="btn ghost" id="stP">🔑 تغيير كلمة السر</button></div>
+    <p class="muted" style="font-size:13.5px;margin:14px 0 0">إدارة الأولمبياد · الإصدار ${esc(APP.version())}</p>`, [['تم', 'green', closeModal]]);
+  $('stL').onchange = e => { if (e.target.checked) { if (!APP.savePass(PW)) { e.target.checked = false; return toast('تعذّر الحفظ على هذا الهاتف', true); } putCache(); toast('في المرة القادمة يفتح بالبصمة ✔'); } else { APP.clearPass(); toast('أُلغي الفتح بالبصمة'); } };
+  if ($('stW')) $('stW').onclick = () => APP.pickWa(); $('stP').onclick = () => $('btnPw').click();
+}
+// نسخة مشفّرة للعمل بلا إنترنت
+let cacheSeen = '';
+function putCache() {
+  if (!APP || S.offline || !APP.hasPass()) { cacheSeen = ''; return; }
+  const d = { students: S.students, templates: S.templates, extra: S.extra, log: S.log.slice(0, 400), surveys: S.surveys, responses: S.responses, files: S.files }, j = JSON.stringify(d);
+  if (j !== cacheSeen) { cacheSeen = j; APP.cachePut(JSON.stringify({ at: new Date().toISOString(), ...d })); }
+}
+function useCache() {
+  if (!APP || !APP.hasPass()) return false; let d; try { d = JSON.parse(APP.cacheGet() || 'null'); } catch { } if (!d) return false;
+  Object.assign(S, { students: d.students, templates: d.templates, extra: d.extra, log: d.log, surveys: d.surveys, responses: d.responses, files: d.files, ext: true, sv: true, v3: true, v4: true, offline: true });
+  ['extWarn', 'svWarn', 'logWarn'].forEach(i => $(i).hidden = true);
+  $('appErr').hidden = false; $('appErr').textContent = `لا يوجد إنترنت. هذه بيانات ${new Date(d.at).toLocaleString('ar-SY', { dateStyle: 'medium', timeStyle: 'short' })}: تستطيع الاتصال وإرسال SMS، ولا يُحفظ أي تعديل قبل عودة الإنترنت.`;
+  return true;
+}
+if (APP) {
+  $('btnPw').hidden = true; $('btnSet').hidden = false;
+  [['btnReload', '⟳', 'تحديث'], ['btnSet', '⚙', 'الإعدادات'], ['btnLogout', '🔒', 'قفل']].forEach(([i, t, l]) => { $(i).textContent = t; $(i).setAttribute('aria-label', l); }); $('btnSet').onclick = settings;
+  // يُقفل وحده إن تركته نصف ساعة
+  let left = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (left && Date.now() - left > 18e5 && S.loaded && $('modal').hidden && !S.dirty && !E) lock(); });
+}
+
 // ---------- نافذة منبثقة ----------
 function modal(title, body, buttons, wide) {
   const m = $('modal');
   m.innerHTML = `<div class="box${wide ? ' wide' : ''}" role="dialog" aria-modal="true"><div class="chead"><h2 class="ruqaa">${esc(title)}</h2></div><div class="cbody">${body}</div><div class="foot"></div></div>`;
   const foot = m.querySelector('.foot');
   buttons.forEach(([label, cls, fn]) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label; b.onclick = () => fn(b); foot.append(b); });
-  m.hidden = false; const f = m.querySelector('input,textarea'); if (f) setTimeout(() => f.focus(), 30);
+  m.hidden = false; const f = m.querySelector('input,textarea'); if (f && !matchMedia('(pointer:coarse)').matches) setTimeout(() => f.focus(), 30);
 }
 function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
@@ -1029,6 +1263,7 @@ function editStudent(s) {
   $('ePhone').addEventListener('input', hint); hint();
 }
 $('btnAdd').onclick = () => editStudent(null);
+$('btnVcf').onclick = () => saveContacts(S.students);
 
 // ---------- إضافة قائمة أسماء (ملصوقة أو من Excel)، بأرقام أو بلا أرقام ----------
 function parseRows(text) {
@@ -1092,7 +1327,7 @@ async function loadExt() {
     S.extra = Object.fromEntries((d.extras || []).map(x => [x.student_id, x])); S.files = d.files || []; S.ext = true;
     $('extWarn').hidden = !warn; $('extWarn').textContent = warn;
   } catch (e) {
-    if (e instanceof AuthError) throw e;
+    if (e instanceof AuthError || isNet(e)) throw e;                    // انقطاع عابر: تبقى الأرقام الظاهرة كما هي
     S.extra = {}; S.files = []; S.ext = false; $('extWarn').hidden = false; $('extWarn').textContent = errText(e);
   }
 }
@@ -1218,8 +1453,11 @@ function filesModal(id) {
 }
 
 // ---------- إرسال ملفات طالب واحد ----------
+const FILE_MSG2 = 'السلام عليكم {المخاطب}،\n\nمرفق ملف خاص بالطالب {الاسم}.\n\nمكتب الأولمبياد العلمي السوري بدرعا';
 const FILE_MSG = 'السلام عليكم {المخاطب}،\n\nهذا ملف خاص بالطالب {الاسم}:\n{الملفات}\n\nنرجو تحميله قريباً، فالرابط ينتهي بعد مدة قصيرة.\nمكتب الأولمبياد العلمي السوري بدرعا';
 function sendFiles(s) {
+  if (APP && !S.linkMode) return sendFilesApp(s);
+  S.linkMode = false;
   const fs = ownFiles(s.id), seen = new Set(), done = new Set();
   const to = ['student', 'parent', 'second'].filter(r => { const w = phoneInfo(phoneOf(s, r)).wa; if (!w || seen.has(w)) return false; seen.add(w); return true; });
   modal('إرسال ملفات ' + s.full_name, `<ul class="files" style="margin-top:0">${fs.map(f => `<li><a href="${esc(rawUrl(f))}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a><span class="muted">${kb(f.size)}</span></li>`).join('')}</ul>
@@ -1235,8 +1473,8 @@ function sendFiles(s) {
     $('sfTo').innerHTML = to.map(r => `<button class="btn ${done.has(r) ? 'ghost' : 'gold'}" data-r="${r}">${done.has(r) ? '✔ ' : WA}<span>${ROLE_LABEL[r]}</span> <span class="tel">${esc(phoneInfo(phoneOf(s, r)).show)}</span></button>`).join('');
     $('sfTo').querySelectorAll('button').forEach(b => b.onclick = async () => {
       const r = b.dataset.r;
-      window.open(waLink(s, fill($('sfTxt').value.trim() || FILE_MSG, s, r, { own: fs, sv: '', all: false }), r), 'waSend');
-      done.add(r); draw(); $('sfDone').hidden = false; markSent(s, r);
+      const t = fill($('sfTxt').value.trim() || FILE_MSG, s, r, { own: fs, sv: '', all: false }); openWa(s, r, t);
+      done.add(r); draw(); $('sfDone').hidden = false; markSent(s, r, t);
       if (done.size === 1) try { putFiles(await panel('files_sent', { ids: fs.map(f => f.id) })); render(); } catch (e) { fail(e); }
     });
   };
@@ -1253,6 +1491,32 @@ function sendFiles(s) {
       };
     } catch { if ($('sfShare')) $('sfShare').textContent = 'تعذّر تجهيز المرفق'; }
   })();
+}
+
+// من تطبيق الهاتف: يصل الملف نفسه إلى محادثة الطالب، ثم يُحذف من المنصة
+function sendFilesApp(s) {
+  const fs = ownFiles(s.id), seen = new Set(), done = new Set();
+  const to = ['student', 'parent', 'second'].filter(r => { const w = phoneInfo(phoneOf(s, r)).wa; if (!w || seen.has(w)) return false; seen.add(w); return true; });
+  modal('إرسال ملفات ' + s.full_name, `<ul class="files" style="margin-top:0">${fs.map(f => `<li><a href="${esc(rawUrl(f))}" target="_blank" rel="noopener">📎 ${esc(f.name)}</a><span class="muted">${kb(f.size)}</span></li>`).join('')}</ul>
+    <label class="f">يصل الملف نفسه عبر واتساب إلى:</label><div class="row" id="sfTo"></div><div id="sfWait" class="muted" hidden><span class="spin"></span> يُجهَّز الملف…</div>
+    ${to.length ? '' : '<div class="notice">لا يوجد رقم لهذا الطالب بعد.</div>'}
+    <div id="sfDone" class="notice" hidden><b>هل أرسلته في واتساب؟</b><div class="row" style="margin-top:8px"><button class="btn gold" id="sfDel">نعم، احذفه من المنصة</button><button class="btn ghost" id="sfNo">لا، أبقه</button></div></div>
+    <details class="maps"><summary>نص الرسالة المرافقة</summary><textarea class="in-txt" id="sfTxt" style="min-height:130px;margin-top:6px"></textarea></details>`,
+  [['إرسال رابط بدلاً منه', 'ghost', () => { S.linkMode = true; sendFiles(s); }], ['إغلاق', 'ghost', closeModal]]);
+  $('sfTxt').value = localStorage.getItem('contacts.fileMsg2') || FILE_MSG2;
+  $('sfTxt').oninput = e => e.target.value.trim() ? localStorage.setItem('contacts.fileMsg2', e.target.value) : localStorage.removeItem('contacts.fileMsg2');
+  const draw = busy => {
+    if (!$('sfTo')) return; $('sfWait').hidden = !busy;
+    $('sfTo').innerHTML = to.map(r => `<button class="btn ${done.has(r) ? 'ghost' : 'gold'}" data-r="${r}"${busy ? ' disabled' : ''}>${done.has(r) ? '✔ ' : WA}<span>${ROLE_LABEL[r]}</span> <span class="tel">${esc(phoneInfo(phoneOf(s, r)).show)}</span></button>`).join('');
+    $('sfTo').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const r = b.dataset.r, t = fill($('sfTxt').value, s, r, { sv: '', all: false }); draw(true);
+      appOn.files = e => { if (!e.ok) { draw(); return toast(e.msg || 'تعذّر تجهيز الملف', true); } done.add(r); draw(); if ($('sfDone')) $('sfDone').hidden = false; markSent(s, r, '📎 ' + fs.map(f => f.name).join('، ')); };
+      APP.sendFiles(phoneInfo(phoneOf(s, r)).wa, t, JSON.stringify(fs.map(f => ({ url: rawUrl(f), name: f.name }))));
+    });
+  };
+  draw();
+  $('sfNo').onclick = closeModal;
+  $('sfDel').onclick = async e => { e.target.disabled = true; try { for (const f of fs) await removeFile(f); closeModal(); render(); toast('أُرسل الملف وحُذف من المنصة ✔'); } catch (er) { render(); fail(er); } };
 }
 
 // ---------- قسم الملفات ----------
@@ -1300,7 +1564,7 @@ async function svApi(action, args = {}) {
 }
 async function loadSv() {
   try { const d = await svApi('load'); S.surveys = d.surveys; S.responses = d.responses; S.sv = true; $('svWarn').hidden = true; }
-  catch (e) { if (e instanceof AuthError) throw e; S.surveys = []; S.responses = []; S.sv = false; $('svWarn').hidden = false; $('svWarn').textContent = errText(e); }
+  catch (e) { if (e instanceof AuthError || isNet(e)) throw e; S.surveys = []; S.responses = []; S.sv = false; $('svWarn').hidden = false; $('svWarn').textContent = errText(e); }
 }
 function needSv() { if (!S.sv) toast('شغّل ملف 2_surveys.sql في Supabase أولاً ثم اضغط «تحديث»', true); return S.sv; }
 
@@ -1469,7 +1733,7 @@ function renderResults(v) {
       <span class="sp"></span><button class="btn ghost sm" data-rt="csv">⬇ Excel (CSV)</button><button class="btn ghost sm" data-rt="print">🖨 طباعة / PDF</button></div>
     <div>${R.tab === 'tb' ? resTable(v, rows) : R.tab === 'ms' ? resMissing(v, miss) : resSummary(v, rows)}</div></div></section>`;
   if ($('rSpec')) $('rSpec').onchange = e => { R.spec = e.target.value; render(); };
-  box.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { const k = b.dataset.rt; if (k === 'print') { if (R.tab === 'an' || R.tab === 'tb' || R.tab === 'ms') print(); } else if (k === 'csv') csvOut(v.title, [['اسم الطالب', 'الاختصاص', ...v.questions.map(q => q.label), 'وقت الإجابة'], ...rows.map(({ s, r }) => [s.full_name, s.specialty, ...v.questions.map(q => ansText(r.answers[q.id])), new Date(r.updated_at).toLocaleString('ar-SY')])]); else { R.tab = k; render(); } });
+  box.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { const k = b.dataset.rt; if (k === 'print') { printPage(); } else if (k === 'csv') csvOut(v.title, [['اسم الطالب', 'الاختصاص', ...v.questions.map(q => q.label), 'وقت الإجابة'], ...rows.map(({ s, r }) => [s.full_name, s.specialty, ...v.questions.map(q => ansText(r.answers[q.id])), new Date(r.updated_at).toLocaleString('ar-SY')])]); else { R.tab = k; render(); } });
   box.querySelectorAll('[data-group]').forEach(b => b.onclick = () => copy(`${v.title}\nنرجو ممن لم يجب بعد تعبئة الاستبيان:\n${surveyUrl(v.id)}\n\nبقي:\n${miss.map((s, i) => `${i + 1}. ${s.full_name}`).join('\n')}`, 'نُسخ التذكير، الصقه في المجموعة ✔'));
   box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(surveyUrl(v.id, byId(b.dataset.copy)), 'نُسخ رابطه الشخصي ✔'));
 }
@@ -1841,9 +2105,8 @@ $('btnCsv').onclick = () => {
   csvOut('الطلاب', [head, ...rows]);
 };
 function csvOut(name, rows) {
-  const csv = rows.map(r => r.map(c => { c = String(c ?? ''); return `"${(/^[=@]/.test(c) ? "'" + c : c).replace(/"/g, '""')}"`; }).join(',')).join('\r\n'), a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = `${name.replace(/[\\/:*?"<>|]/g, ' ')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const csv = rows.map(r => r.map(c => { c = String(c ?? ''); return `"${(/^[=@]/.test(c) ? "'" + c : c).replace(/"/g, '""')}"`; }).join(',')).join('\r\n');
+  download(`${name.replace(/[\\/:*?"<>|]/g, ' ')}.csv`, 'text/csv', '\ufeff' + csv);
 }
 
 // تحديث «منذ كذا دقيقة» كل دقيقة
